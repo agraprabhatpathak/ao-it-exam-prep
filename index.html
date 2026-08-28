@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AO-IT // Exam Console — IIM Udaipur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f14;
+  --panel:#121821;
+  --panel-2:#161e29;
+  --border:#232c3a;
+  --text:#e6edf3;
+  --muted:#8b98a9;
+  --amber:#f2a93b;
+  --teal:#35d4ac;
+  --red:#f2555a;
+  --blue:#5b9dff;
+  --mono:'JetBrains Mono',monospace;
+  --disp:'Space Grotesk',sans-serif;
+  --body:'Inter',sans-serif;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--bg);
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(91,157,255,0.06), transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(242,169,59,0.05), transparent 40%);
+  color:var(--text);
+  font-family:var(--body);
+  line-height:1.55;
+}
+::selection{background:var(--amber);color:#000;}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(11,15,20,0.92);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+}
+.topbar-inner{
+  max-width:1100px;margin:0 auto;padding:14px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;color:var(--muted);}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal);animation:blink 2.4s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.35;}}
+.brand b{color:var(--text);font-weight:600;}
+nav.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:3px;}
+nav.tabs button{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.03em;
+  background:transparent;border:none;color:var(--muted);
+  padding:8px 14px;border-radius:6px;cursor:pointer;transition:.15s;
+}
+nav.tabs button.active{background:var(--panel-2);color:var(--amber);box-shadow:inset 0 0 0 1px var(--border);}
+nav.tabs button:hover{color:var(--text);}
+.countdown{font-family:var(--mono);font-size:12px;color:var(--red);white-space:nowrap;}
+
+/* ---------- boot intro ---------- */
+.boot{
+  max-width:1100px;margin:0 auto;padding:60px 20px 10px;
+}
+.boot pre{
+  font-family:var(--mono);font-size:12.5px;color:var(--teal);
+  background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  padding:18px 20px;overflow-x:auto;margin:0 0 28px;
+}
+.boot pre .amber{color:var(--amber);}
+.boot pre .muted{color:var(--muted);}
+.hero h1{
+  font-family:var(--disp);font-size:clamp(28px,4vw,42px);font-weight:700;
+  margin:0 0 8px;letter-spacing:-0.02em;
+}
+.hero h1 span{color:var(--amber);}
+.hero p.sub{color:var(--muted);font-size:16px;max-width:640px;margin:0 0 30px;}
+
+/* ---------- sections ---------- */
+main{max-width:1100px;margin:0 auto;padding:0 20px 90px;}
+section.view{display:none;animation:fade .35s ease;}
+section.view.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:38px 0 16px;flex-wrap:wrap;}
+.section-head h2{font-family:var(--disp);font-size:22px;margin:0;}
+.section-head .tag{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--border);padding:3px 9px;border-radius:20px;}
+
+/* ---------- rack card ---------- */
+.rack{border:1px solid var(--border);border-radius:10px;background:var(--panel);margin-bottom:14px;overflow:hidden;}
+.rack-head{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none;}
+.led{width:9px;height:9px;border-radius:50%;flex:none;}
+.led.high{background:var(--red);box-shadow:0 0 7px var(--red);}
+.led.med{background:var(--amber);box-shadow:0 0 7px var(--amber);}
+.led.low{background:var(--teal);box-shadow:0 0 7px var(--teal);}
+.rack-head .idx{font-family:var(--mono);color:var(--muted);font-size:12px;width:26px;flex:none;}
+.rack-head .title{font-weight:600;font-size:14.5px;flex:1;}
+.rack-head .prio{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.rack-head .chev{color:var(--muted);transition:transform .2s;font-size:12px;}
+.rack.open .chev{transform:rotate(90deg);}
+.rack-body{max-height:0;overflow:hidden;transition:max-height .25s ease;border-top:1px solid transparent;}
+.rack.open .rack-body{border-top-color:var(--border);}
+.rack-body-inner{padding:16px 18px 20px 54px;font-size:14px;color:#c9d3de;}
+.rack-body-inner ul{margin:6px 0 14px;padding-left:18px;}
+.rack-body-inner li{margin-bottom:5px;}
+.rack-body-inner h4{font-family:var(--mono);font-size:12px;color:var(--blue);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px;}
+.rack-body-inner h4:first-child{margin-top:0;}
+.rack-body-inner code{background:#0c1119;border:1px solid var(--border);padding:1px 6px;border-radius:4px;font-family:var(--mono);font-size:12.5px;color:var(--teal);}
+
+/* ---------- timeline ---------- */
+.timeline{position:relative;padding-left:26px;}
+.timeline::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:1px;background:var(--border);}
+.tl-item{position:relative;margin-bottom:22px;}
+.tl-item::before{content:'';position:absolute;left:-26px;top:4px;width:11px;height:11px;border-radius:50%;background:var(--panel);border:2px solid var(--amber);}
+.tl-item.done::before{border-color:var(--teal);}
+.tl-time{font-family:var(--mono);font-size:11.5px;color:var(--amber);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.tl-title{font-weight:600;font-size:15px;margin-bottom:3px;}
+.tl-desc{color:var(--muted);font-size:13.5px;}
+
+.callout{border:1px solid var(--border);border-left:3px solid var(--amber);background:var(--panel);border-radius:0 8px 8px 0;padding:14px 16px;margin:18px 0;font-size:14px;color:#c9d3de;}
+.callout b{color:var(--amber);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media(max-width:700px){.grid2{grid-template-columns:1fr;}}
+.mini-card{border:1px solid var(--border);background:var(--panel);border-radius:8px;padding:14px 16px;}
+.mini-card h4{margin:0 0 8px;font-family:var(--mono);font-size:12px;color:var(--teal);text-transform:uppercase;}
+.mini-card ul{margin:0;padding-left:18px;font-size:13.5px;color:#c9d3de;}
+.mini-card li{margin-bottom:4px;}
+
+/* ---------- quiz ---------- */
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px;}
+.chip{font-family:var(--mono);font-size:12px;padding:7px 12px;border-radius:20px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer;transition:.15s;}
+.chip:hover{color:var(--text);border-color:var(--blue);}
+.chip.sel{background:rgba(53,212,172,0.12);border-color:var(--teal);color:var(--teal);}
+.quiz-setup{border:1px solid var(--border);background:var(--panel);border-radius:10px;padding:20px;}
+.quiz-setup label{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.range-row{display:flex;align-items:center;gap:14px;margin-top:8px;}
+input[type=range]{flex:1;accent-color:var(--amber);}
+.count-badge{font-family:var(--mono);font-size:14px;color:var(--amber);min-width:34px;text-align:right;}
+.btn{
+  font-family:var(--mono);font-size:13px;letter-spacing:.03em;
+  background:var(--amber);color:#0b0f14;border:none;border-radius:7px;
+  padding:11px 20px;font-weight:700;cursor:pointer;transition:.15s;
+}
+.btn:hover{filter:brightness(1.08);}
+.btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text);font-weight:600;}
+.btn.ghost:hover{border-color:var(--blue);}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+
+.progress-wrap{display:flex;align-items:center;gap:10px;margin-bottom:20px;}
+.progress-bar{flex:1;height:6px;background:var(--panel-2);border-radius:4px;overflow:hidden;border:1px solid var(--border);}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));width:0%;transition:width .3s;}
+.progress-label{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap;}
+
+.qcard{border:1px solid var(--border);background:var(--panel);border-radius:12px;padding:24px;}
+.qcard .qmod{font-family:var(--mono);font-size:11px;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;}
+.qcard .qtext{font-size:16.5px;font-weight:500;margin-bottom:20px;}
+.opt{
+  display:flex;align-items:flex-start;gap:12px;
+  border:1px solid var(--border);background:var(--panel-2);
+  border-radius:8px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:.12s;
+}
+.opt:hover{border-color:var(--blue);}
+.opt .k{font-family:var(--mono);font-size:12px;color:var(--muted);flex:none;width:18px;}
+.opt.correct{border-color:var(--teal);background:rgba(53,212,172,0.1);}
+.opt.correct .k{color:var(--teal);}
+.opt.wrong{border-color:var(--red);background:rgba(242,85,90,0.1);}
+.opt.wrong .k{color:var(--red);}
+.opt.disabled{cursor:default;}
+.explain{
+  margin-top:16px;padding:14px 16px;border-radius:8px;
+  background:#0c1119;border:1px solid var(--border);font-size:13.5px;color:#c9d3de;display:none;
+}
+.explain.show{display:block;}
+.explain b{color:var(--amber);}
+.qnav{display:flex;justify-content:space-between;align-items:center;margin-top:20px;}
+
+.summary{text-align:center;padding:40px 20px;}
+.summary .score{font-family:var(--disp);font-size:56px;font-weight:700;color:var(--amber);}
+.summary .score span{font-size:24px;color:var(--muted);}
+.summary p{color:var(--muted);}
+
+footer{border-top:1px solid var(--border);padding:26px 20px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:11.5px;}
+a{color:var(--blue);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="dot"></span> <b>AO-IT://</b> exam-console <span style="color:var(--border)">|</span> IIM Udaipur</div>
+    <nav class="tabs">
+      <button class="tab-btn active" data-view="strategy">strategy</button>
+      <button class="tab-btn" data-view="notes">study_notes</button>
+      <button class="tab-btn" data-view="quiz">quiz</button>
+    </nav>
+    <div class="countdown" id="countdown">T-minus 36h</div>
+  </div>
+</div>
+
+<div class="boot">
+  <pre><span class="muted">$</span> ./prepare <span class="amber">--role</span>="Administrative Officer - IT" <span class="amber">--venue</span>="IIM Udaipur" <span class="amber">--time-left</span>="36h"
+<span class="muted">[ OK ]</span> profile loaded: 10y hands-on IT (hardware / OS / SW installs / audit / correspondence)
+<span class="muted">[ OK ]</span> syllabus parsed: 13 modules
+<span class="amber">[ WARN ]</span> theory-heavy modules (Networking, Cisco, Security, Cloud, ITIL) need dedicated cramming — not covered by field experience
+<span class="muted">[ RUN ]</span> loading strategy, notes and 300+ item question bank…</pre>
+  <div class="hero">
+    <h1>You already run the <span>infrastructure</span>.<br>Now speak the <span>exam's</span> language.</h1>
+    <p class="sub">A tight, no-fluff console for the last 36 hours: what to prioritise, the compressed notes for each module, and a randomised MCQ bank pulled straight from the official syllabus — with explanations, not just answer keys.</p>
+  </div>
+</div>
+
+<main>
+
+<!-- ================= STRATEGY ================= -->
+<section class="view active" id="view-strategy">
+  <div class="section-head"><h2>36-Hour Strategy</h2><span class="tag">read this first</span></div>
+
+  <div class="callout"><b>The exam is written and largely conceptual/factual (MCQ).</b> Your 10 years of hands-on OS/hardware/install/audit work already covers a good chunk of Windows Server, Linux basics, Data Center Ops and General IT. Spend your limited hours on the modules that are pure theory you haven't touched day-to-day: Computer Networks, Cisco Enterprise Networking, Wireless, Network Security/Firewall, AWS Cloud, and ITIL/ITSM terminology. That's where marks are won or lost in 36 hours.</div>
+
+  <div class="grid2" style="margin-bottom:24px;">
+    <div class="mini-card">
+      <h4>Do first (high yield, low familiarity)</h4>
+      <ul>
+        <li>Computer Networks — OSI/TCP-IP, subnetting, VLANs, routing basics</li>
+        <li>Network Security — firewall concepts, VPN types, NAT, IPS/IDS</li>
+        <li>Cloud (AWS) — EC2/S3/VPC/IAM definitions, shared responsibility</li>
+        <li>ITIL — 5 stages, incident vs. problem vs. change management</li>
+        <li>Cisco/Wireless — VLAN/trunking terms, WLAN security standards</li>
+      </ul>
+    </div>
+    <div class="mini-card">
+      <h4>Skim only (experience already covers it)</h4>
+      <ul>
+        <li>Windows Server — AD DS, GPO, DNS/DHCP terminology refresh</li>
+        <li>Linux Server — permissions, package managers, basic commands</li>
+        <li>Virtualization — vSphere terms (ESXi/vCenter/HA/DRS) you may already use conceptually</li>
+        <li>Data Center Ops — you likely know this operationally; just learn the vocabulary</li>
+        <li>General IT Concepts — common sense + quick glance</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section-head"><h2>Hour-by-hour plan</h2><span class="tag">adjust to your clock</span></div>
+  <div class="timeline" id="timeline"></div>
+
+  <div class="section-head"><h2>Exam-day execution</h2></div>
+  <div class="grid2">
+    <div class="mini-card">
+      <h4>MCQ tactics</h4>
+      <ul>
+        <li>Eliminate options with absolute words (always/never/only) first — often wrong in tech MCQs unless it's a hard protocol fact.</li>
+        <li>If two options are near-synonyms, the answer is usually the third, more precise term.</li>
+        <li>Numeric/port/subnet questions: write the calc in the margin, don't do it in your head under time pressure.</li>
+        <li>Flag and move on — don't burn more than 45–60 sec on one question in round one.</li>
+      </ul>
+    </div>
+    <div class="mini-card">
+      <h4>Lean on your experience</h4>
+      <ul>
+        <li>For hardware/OS/troubleshooting questions, trust your gut — 10 years of doing it beats memorised theory.</li>
+        <li>For audit/documentation-flavoured questions (ITIL, governance, security policy), map them to real office-correspondence/audit habits you already have.</li>
+        <li>For pure protocol/number trivia (port numbers, subnet masks, OSI layer order), that's memorisation — drill it in the quiz tab.</li>
+      </ul>
+    </div>
+  </div>
+
+</section>
+
+<!-- ================= NOTES ================= -->
+<section class="view" id="view-notes">
+  <div class="section-head"><h2>Study Notes — 13 Modules</h2><span class="tag" id="notes-count-tag">compressed</span></div>
+  <p style="color:var(--muted);font-size:13.5px;margin-top:-8px;">LED colour = priority for your 36h budget: <span style="color:var(--red)">●</span> high (drill this) &nbsp; <span style="color:var(--amber)">●</span> medium &nbsp; <span style="color:var(--teal)">●</span> low (you likely know it).</p>
+  <div id="notes-container"></div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="view" id="view-quiz">
+  <div class="section-head"><h2>Question Bank</h2><span class="tag" id="bank-count-tag">loading…</span></div>
+
+  <div id="quiz-setup-block">
+    <p style="color:var(--muted);font-size:13.5px;">Pick modules (or leave all selected) and how many questions per session. Questions are shuffled and won't repeat until the whole pool for your selection has been used once.</p>
+    <div class="chip-row" id="module-chips"></div>
+    <div class="quiz-setup">
+      <label>Questions this session</label>
+      <div class="range-row">
+        <input type="range" id="qcount" min="10" max="100" step="5" value="50">
+        <span class="count-badge" id="qcount-label">50</span>
+      </div>
+      <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn" id="start-quiz">Start session ▸</button>
+        <button class="btn ghost" id="select-all">Select all modules</button>
+        <button class="btn ghost" id="reset-progress">Reset "seen" tracker</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="quiz-play-block" style="display:none;">
+    <div class="progress-wrap">
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-label" id="progress-label">1 / 50</div>
+    </div>
+    <div class="qcard" id="qcard"></div>
+    <div class="qnav">
+      <button class="btn ghost" id="quit-quiz">◂ End session</button>
+      <button class="btn" id="next-q" disabled>Next ▸</button>
+    </div>
+  </div>
+
+  <div id="quiz-summary-block" style="display:none;">
+    <div class="summary">
+      <div class="score" id="summary-score">0<span>/50</span></div>
+      <p id="summary-text">Session complete.</p>
+      <button class="btn" id="retry-quiz">New session ▸</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>AO-IT Exam Console — built from the official IIM Udaipur syllabus PDF · good luck · run <code style="color:var(--teal)">Ctrl/Cmd+F</code> on study_notes if you need to jump fast</footer>
+
+<script>
+/* ============ TIMELINE DATA ============ */
+const timelineData = [
+  {t:"Now → +3h", title:"Networks + Security first pass", desc:"Read study_notes for Computer Networks, Cisco, Wireless, Network Security. Don't drill quiz yet — just build the map in your head."},
+  {t:"+3h → +5h", title:"Cloud (AWS) + ITIL first pass", desc:"Read notes for Cloud Computing and IT Service Management. These are vocabulary-heavy — read twice."},
+  {t:"+5h → +6h", title:"Skim Windows/Linux/Virtualization/DC Ops", desc:"Fast pass only — you know most of this from the job. Just catch unfamiliar terms."},
+  {t:"+6h → +8h", title:"Quiz round 1 — all modules, 50 Qs", desc:"Run a full mixed session. Read every explanation, even for questions you got right."},
+  {t:"Sleep", title:"Protect at least 5–6h sleep", desc:"Recall and MCQ speed both collapse without it. Don't sacrifice this for more reading."},
+  {t:"Day 2, +0h → +2h", title:"Quiz round 2 — weak modules only", desc:"Use the module chips to isolate whatever you scored worst on yesterday."},
+  {t:"+2h → +3h", title:"Re-read notes for your weakest 3 modules", desc:"Targeted, not comprehensive. Focus on the exact sub-points you missed in quiz explanations."},
+  {t:"+3h → +4h", title:"Quiz round 3 — full mixed, timed", desc:"Simulate exam pace: aim for under 60 sec/question average."},
+  {t:"Final 2–3h before exam", title:"Light review only", desc:"Skim notes headers, ERP/DB and General IT sections, port numbers, OSI layers, ITIL stages. No new material. Stay calm — you have 10 years of real experience most candidates don't."},
+];
+const tl = document.getElementById('timeline');
+timelineData.forEach(item=>{
+  const div = document.createElement('div');
+  div.className='tl-item';
+  div.innerHTML = `<div class="tl-time">${item.t}</div><div class="tl-title">${item.title}</div><div class="tl-desc">${item.desc}</div>`;
+  tl.appendChild(div);
+});
+
+/* ============ TAB SWITCHING ============ */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('view-'+btn.dataset.view).classList.add('active');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+/* ============ COUNTDOWN (approx, from page load, informational) ============ */
+(function(){
+  const el = document.getElementById('countdown');
+  // Not a real exam-time countdown (we don't know exact exam time) — just a visual cue.
+  el.title = "Set your own mental countdown — this is a static reminder.";
+})();
+
+/* ============ NOTES DATA ============ */
+/* priority: 'high' | 'med' | 'low' */
+const notesData = [
+{title:"Windows Server Administration", priority:"low", html:`
+<h4>Architecture &amp; Core Roles</h4>
+<ul>
+<li>Windows Server editions: Standard (2 VMs licensed), Datacenter (unlimited VMs, Storage Spaces Direct, Shielded VMs).</li>
+<li>Server Core vs Desktop Experience — Core has no GUI, smaller attack surface, managed via PowerShell/Server Manager remotely.</li>
+<li>Roles vs Features: a Role = a function the server provides (AD DS, DNS, DHCP, File Server); a Feature = a supporting tool (.NET, Failover Clustering, BitLocker).</li>
+</ul>
+<h4>Active Directory Domain Services (AD DS)</h4>
+<ul>
+<li>Logical structure: Forest → Domain → Organizational Unit (OU) → Object (user/computer/group).</li>
+<li>Forest = security boundary; Domain = administrative/replication boundary; OU = container for applying Group Policy and delegating admin.</li>
+<li>FSMO roles (5): Schema Master, Domain Naming Master (forest-wide, one each); RID Master, PDC Emulator, Infrastructure Master (per-domain).</li>
+<li>Trust types: one-way vs two-way; transitive (default within a forest) vs non-transitive (explicit, e.g. external/forest trust).</li>
+<li>Global Catalog (GC) server holds a partial, searchable copy of all forest objects — needed for logon (UPN lookups) and cross-domain searches.</li>
+</ul>
+<h4>Group Policy</h4>
+<ul>
+<li>GPO processing order — <code>LSDOU</code>: Local → Site → Domain → OU (closest OU wins on conflict, "last applied wins" unless Enforced/Block Inheritance is set).</li>
+<li><code>gpupdate /force</code> refreshes policy immediately; <code>gpresult /r</code> shows applied GPOs (RSoP).</li>
+<li>Loopback processing applies user settings based on the computer's OU (useful for kiosk/shared machines).</li>
+</ul>
+<h4>DNS &amp; DHCP</h4>
+<ul>
+<li>DNS record types: A (IPv4), AAAA (IPv6), CNAME (alias), MX (mail), PTR (reverse lookup), SRV (service location, used heavily by AD), NS, SOA.</li>
+<li>DHCP process = <b>DORA</b>: Discover → Offer → Request → Acknowledge (all broadcast except relayed via DHCP relay/IP helper across subnets).</li>
+<li>DHCP scope options commonly tested: Option 3 (router/default gateway), Option 6 (DNS servers), Option 15 (DNS domain name), Option 51 (lease time).</li>
+<li>Split-scope / DHCP failover for HA; conflict detection to avoid duplicate IP assignment.</li>
+</ul>
+<h4>File &amp; Print, Backup, Security, Monitoring</h4>
+<ul>
+<li>NTFS permissions vs Share permissions — when combined over network, the <b>most restrictive</b> effective permission applies.</li>
+<li>Windows Server Backup, VSS (Volume Shadow Copy) for point-in-time snapshots/previous versions.</li>
+<li>Windows Firewall with Advanced Security, BitLocker (volume encryption), Windows Defender.</li>
+<li>Performance Monitor (PerfMon) counters, Event Viewer logs (Application/System/Security), Task Manager/Resource Monitor for real-time load.</li>
+</ul>
+`},
+{title:"Linux Server Administration", priority:"low", html:`
+<h4>Architecture &amp; File System</h4>
+<ul>
+<li>FHS layout: <code>/etc</code> configs, <code>/var</code> variable/log data, <code>/home</code> user dirs, <code>/bin</code>&<code>/usr/bin</code> executables, <code>/dev</code> device files, <code>/proc</code> virtual kernel/process info.</li>
+<li>Everything is a file, including devices and processes (<code>/proc</code>, <code>/sys</code>).</li>
+</ul>
+<h4>Users, Groups &amp; Permissions</h4>
+<ul>
+<li>User info: <code>/etc/passwd</code> (username, UID, GID, home, shell); passwords hashed in <code>/etc/shadow</code>; groups in <code>/etc/group</code>.</li>
+<li>Permission triad: owner / group / others, each with read(4) write(2) execute(1) — e.g. <code>chmod 755</code> = rwxr-xr-x.</li>
+<li><code>chown user:group file</code> changes ownership; <code>umask</code> sets default permission mask for new files.</li>
+<li>Special bits: SUID (run as owner), SGID (run as group / inherit group on new files in a dir), Sticky bit (only owner can delete in shared dirs like <code>/tmp</code>).</li>
+</ul>
+<h4>Package, Process &amp; Service Management</h4>
+<ul>
+<li>Debian/Ubuntu: <code>apt</code>/<code>dpkg</code>; RHEL/CentOS: <code>yum</code>/<code>dnf</code>/<code>rpm</code>.</li>
+<li>Process states: Running, Sleeping, Stopped, Zombie (finished but not reaped by parent).</li>
+<li><code>ps aux</code>, <code>top</code>/<code>htop</code> for live view; <code>kill -9 PID</code> force-kills; <code>nice</code>/<code>renice</code> adjust CPU priority.</li>
+<li>Modern service management is <b>systemd</b>: <code>systemctl start/stop/enable/status &lt;service&gt;</code>; legacy SysV used <code>service</code>/<code>init.d</code>.</li>
+</ul>
+<h4>Storage, Networking &amp; Scripting</h4>
+<ul>
+<li>LVM concepts: Physical Volume → Volume Group → Logical Volume, allows online resizing.</li>
+<li>Common FS types: ext4, XFS; <code>fdisk</code>/<code>parted</code> for partitions, <code>mount</code>/<code>/etc/fstab</code> for mounting at boot.</li>
+<li>Network config/troubleshoot: <code>ip addr</code>, <code>ip route</code>, <code>ping</code>, <code>traceroute</code>, <code>netstat</code>/<code>ss</code>, <code>/etc/hosts</code>, <code>/etc/resolv.conf</code>.</li>
+<li>Shell scripting basics: shebang <code>#!/bin/bash</code>, variables, <code>if</code>/<code>for</code>/<code>while</code>, cron (<code>crontab -e</code>) for scheduling.</li>
+</ul>
+<h4>Monitoring &amp; Hardening</h4>
+<ul>
+<li>Logs mainly in <code>/var/log</code> (syslog, auth.log/secure); <code>journalctl</code> for systemd logs.</li>
+<li>Hardening basics: disable root SSH login, key-based SSH auth, keep patches current, minimal installed packages, SELinux/AppArmor mandatory access control.</li>
+</ul>
+`},
+{title:"Virtualization Technologies (VMware)", priority:"med", html:`
+<h4>vSphere Architecture</h4>
+<ul>
+<li><b>ESXi</b> = the bare-metal hypervisor installed directly on physical server hardware (Type-1 hypervisor, no underlying OS).</li>
+<li><b>vCenter Server</b> = the centralized management layer for multiple ESXi hosts — enables clusters, vMotion, DRS, HA (a single ESXi host alone cannot do these).</li>
+<li>vSphere Client (HTML5-based) is used to connect to vCenter/ESXi for management.</li>
+</ul>
+<h4>VM Provisioning &amp; Resources</h4>
+<ul>
+<li>A VM is defined by virtual CPU, RAM, virtual disk (VMDK), and virtual NICs, all abstracted from physical hardware.</li>
+<li>Resource pools allow carving up CPU/RAM allocations (shares, reservations, limits) among VM groups.</li>
+<li>Templates and clones speed up provisioning; OVF/OVA are portable VM export formats.</li>
+</ul>
+<h4>HA, DRS, Snapshots</h4>
+<ul>
+<li><b>HA (High Availability)</b>: if a host fails, VMs restart automatically on surviving hosts in the cluster (reactive, some downtime).</li>
+<li><b>DRS (Distributed Resource Scheduler)</b>: proactively load-balances VMs across hosts based on resource usage via vMotion (no downtime).</li>
+<li><b>vMotion</b> = live migration of a running VM between hosts with zero downtime (requires shared storage).</li>
+<li><b>Storage vMotion</b> = live migration of a VM's disk between datastores.</li>
+<li>Snapshots capture VM state at a point in time (not a backup!) — chained snapshots degrade performance; should be deleted/consolidated after use.</li>
+</ul>
+<h4>Virtual Networking &amp; Backup/DR</h4>
+<ul>
+<li>vSwitch (standard) vs Distributed vSwitch (centrally managed across hosts, used in larger environments).</li>
+<li>Port groups define VLAN tagging and security policies for VM traffic.</li>
+<li>Backup/DR: image-level backup tools (e.g. Veeam-style), Site Recovery Manager (SRM) concepts for DR orchestration, RPO/RTO planning.</li>
+</ul>
+`},
+{title:"Computer Networks (Fundamentals)", priority:"high", html:`
+<h4>OSI vs TCP/IP Model</h4>
+<ul>
+<li>OSI 7 layers (top→bottom): Application, Presentation, Session, Transport, Network, Data Link, Physical. Mnemonic: "All People Seem To Need Data Processing".</li>
+<li>TCP/IP 4 layers: Application, Transport, Internet, Network Access — OSI's App/Presentation/Session collapse into TCP/IP's Application layer.</li>
+<li>Key layer-to-device mapping: Hub/repeater = Physical; Switch/bridge = Data Link; Router = Network; Firewall/Load balancer = mostly Network/Transport (some app-layer).</li>
+</ul>
+<h4>IP Addressing, Subnetting, VLSM</h4>
+<ul>
+<li>Classes (legacy): A (1–126, /8), B (128–191, /16), C (192–223, /24). Private ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.</li>
+<li>Subnet mask ↔ CIDR: /24 = 255.255.255.0 (256 addresses, 254 usable); /30 = 255.255.255.252 (4 addresses, 2 usable — common for point-to-point links).</li>
+<li>VLSM = Variable Length Subnet Masking — subnetting a subnet to avoid wasting addresses, sized to each segment's actual host need.</li>
+<li>IPv6: 128-bit, written in 8 groups of hex; <code>::</code> compresses one run of consecutive zero groups (only once per address); link-local = <code>fe80::/10</code>.</li>
+</ul>
+<h4>Routing &amp; Switching</h4>
+<ul>
+<li>Static routing = manually configured, no overhead but doesn't adapt; Dynamic routing (RIP, OSPF, EIGRP, BGP) adapts to topology changes automatically.</li>
+<li>OSPF = link-state, uses cost as metric, converges fast, runs inside an AS; BGP = path-vector, used <i>between</i> ASes (the Internet's routing protocol).</li>
+<li>Switches learn MAC addresses from source frames and build a MAC address table to forward frames only out the correct port (vs a hub's broadcast-to-all).</li>
+</ul>
+<h4>VLANs, STP, Redundancy</h4>
+<ul>
+<li>VLAN = logically segments a physical switch into separate broadcast domains; inter-VLAN routing needs a Layer-3 device (router-on-a-stick or L3 switch).</li>
+<li>Trunk ports carry multiple VLANs tagged (802.1Q); access ports carry a single untagged VLAN to end devices.</li>
+<li>STP (Spanning Tree Protocol, 802.1D) prevents Layer-2 loops/broadcast storms in redundant switch topologies by blocking redundant paths; Root Bridge is elected by lowest Bridge ID.</li>
+<li>Link aggregation / EtherChannel bundles multiple physical links into one logical link for bandwidth + redundancy (LACP = 802.3ad, the standards-based protocol; PAgP is Cisco-proprietary).</li>
+</ul>
+<h4>DHCP, DNS, NAT (Networking-wide)</h4>
+<ul>
+<li>NAT translates private IPs to a public IP for Internet access; PAT (NAT overload) maps many private IPs to one public IP using port numbers.</li>
+<li>DNS resolves names→IPs hierarchically: Root → TLD → Authoritative name server; recursive resolver does the lookup chain on the client's behalf.</li>
+</ul>
+`},
+{title:"Cisco Enterprise Networking", priority:"high", html:`
+<h4>Catalyst Switches &amp; VLANs</h4>
+<ul>
+<li>Catalyst 9200/9300 = Cisco's current enterprise access/distribution-layer switch families (successors to the 2960/3850 lines), support StackWise stacking and IOS-XE.</li>
+<li>VLAN config basics: <code>vlan &lt;id&gt;</code>, <code>name</code>, then assign an access port with <code>switchport mode access</code> / <code>switchport access vlan &lt;id&gt;</code>.</li>
+<li>Default VLAN = VLAN 1 (best practice: don't use it for user data); Native VLAN carries untagged traffic on a trunk.</li>
+</ul>
+<h4>Trunking &amp; L2/L3 Switching</h4>
+<ul>
+<li>Trunk config: <code>switchport mode trunk</code>, <code>switchport trunk allowed vlan</code> to restrict which VLANs cross the trunk.</li>
+<li>L3 switching = a switch capable of routing between VLANs internally using Switch Virtual Interfaces (SVIs), avoiding a separate external router.</li>
+<li>DTP (Dynamic Trunking Protocol) auto-negotiates trunk/access mode — often disabled for security (set mode explicitly).</li>
+</ul>
+<h4>ACLs</h4>
+<ul>
+<li>Standard ACLs filter by source IP only (numbered 1–99); Extended ACLs filter by source/destination IP, protocol, and port (numbered 100–199).</li>
+<li>ACLs are processed top-down, first match wins; implicit "deny all" exists at the end of every ACL.</li>
+<li>Best practice placement: Standard ACLs close to the destination; Extended ACLs close to the source.</li>
+</ul>
+<h4>Port Security &amp; Segmentation</h4>
+<ul>
+<li>Port security limits the number/identity of MAC addresses allowed on a port — violation actions: protect, restrict, shutdown (err-disable).</li>
+<li>Network segmentation via VLANs + ACLs reduces broadcast domains and limits lateral movement (security best practice).</li>
+<li>Monitoring/troubleshooting: <code>show mac address-table</code>, <code>show vlan brief</code>, <code>show interfaces trunk</code>, <code>show spanning-tree</code>.</li>
+</ul>
+`},
+{title:"Wireless Network Administration", priority:"med", html:`
+<h4>WLAN &amp; RF Fundamentals</h4>
+<ul>
+<li>Common bands: 2.4GHz (longer range, more interference, fewer non-overlapping channels — 1/6/11 in most regions) vs 5GHz (shorter range, less interference, more channels, higher throughput).</li>
+<li>Wi-Fi standards: 802.11n (Wi-Fi 4), 802.11ac (Wi-Fi 5, 5GHz only), 802.11ax (Wi-Fi 6/6E, both bands + OFDMA efficiency gains).</li>
+<li>SSID = the broadcast network name; BSSID = the AP radio's MAC address; ESSID = same SSID shared across multiple APs for roaming.</li>
+</ul>
+<h4>Cisco Wireless Architecture</h4>
+<ul>
+<li>Autonomous AP = standalone, configured individually; Lightweight AP (LWAP) = managed centrally by a Wireless LAN Controller (WLC) using CAPWAP tunnels.</li>
+<li>WLC centralizes RF management, security policy, roaming, and firmware for all its LWAPs.</li>
+</ul>
+<h4>Security Standards</h4>
+<ul>
+<li>Evolution: WEP (broken/insecure) → WPA (TKIP, stopgap) → WPA2 (AES-CCMP, still widely used) → WPA3 (SAE handshake, strongest, resists offline dictionary attacks).</li>
+<li>Enterprise (802.1X + RADIUS, per-user auth) vs Personal/PSK (shared passphrase) modes exist for WPA2/WPA3.</li>
+</ul>
+<h4>Deployment, Roaming, Optimization</h4>
+<ul>
+<li>AP placement uses a site survey to plan coverage and minimize co-channel interference; adjacent APs should use non-overlapping channels.</li>
+<li>Roaming = a client moving association from one AP to another of the same SSID without dropping connectivity (fast roaming standards: 802.11r/k/v).</li>
+<li>Troubleshooting checks: signal strength (RSSI), channel utilization/interference, AP density, client load balancing.</li>
+</ul>
+`},
+{title:"Network Security & Firewall Administration (Fortinet)", priority:"high", html:`
+<h4>Security Fundamentals</h4>
+<ul>
+<li>CIA triad: Confidentiality, Integrity, Availability — the core goals of information security.</li>
+<li>Defense in depth = layered security controls (perimeter firewall + IPS + endpoint AV + access control) so no single failure compromises the whole system.</li>
+</ul>
+<h4>Fortinet / Firewall Administration</h4>
+<ul>
+<li>FortiGate firewalls run FortiOS; management via GUI or CLI, policies organized as ordered security policies (source, destination, service, action).</li>
+<li>A firewall policy is matched top-down like an ACL — first match applies, default is often implicit deny.</li>
+<li>NAT on firewalls: Source NAT (SNAT, outbound, e.g. internal users → Internet) vs Destination NAT (DNAT, inbound, e.g. publishing an internal web server).</li>
+</ul>
+<h4>VPN Types</h4>
+<ul>
+<li><b>IPSec VPN</b>: site-to-site, network-layer, uses IKE for key exchange, ESP/AH for encryption/integrity — good for permanent office-to-office links.</li>
+<li><b>SSL VPN</b>: remote-access, works over standard HTTPS port 443 (easier through firewalls/NAT), commonly used for individual remote users, portal or tunnel mode.</li>
+</ul>
+<h4>Authentication, Filtering, IPS</h4>
+<ul>
+<li>AAA framework: Authentication (who you are), Authorization (what you can do), Accounting (logging what you did) — RADIUS/TACACS+ are common protocols.</li>
+<li>Web filtering blocks/allows sites by category/URL/reputation; Application control identifies traffic by app signature, not just port.</li>
+<li>IDS <i>detects</i> and alerts (passive, out-of-band); IPS <i>detects and blocks</i> inline (active, in the traffic path) — this distinction is a very common MCQ.</li>
+</ul>
+<h4>Monitoring, Logging &amp; Incident Response</h4>
+<ul>
+<li>Centralized logging (e.g. FortiAnalyzer-style) correlates events across firewalls for faster detection.</li>
+<li>Incident response phases (commonly tested cycle): Preparation → Identification → Containment → Eradication → Recovery → Lessons Learned.</li>
+</ul>
+`},
+{title:"Cloud Computing (AWS)", priority:"high", html:`
+<h4>Cloud Fundamentals</h4>
+<ul>
+<li>Service models: IaaS (raw infra, e.g. EC2), PaaS (managed platform, e.g. Elastic Beanstalk), SaaS (finished app, e.g. Gmail).</li>
+<li>Deployment models: Public, Private, Hybrid, Community cloud.</li>
+<li>Shared Responsibility Model: AWS secures "of the cloud" (physical infra, hypervisor); the customer secures "in the cloud" (data, IAM config, OS patching on EC2, network config).</li>
+</ul>
+<h4>AWS Global Infrastructure</h4>
+<ul>
+<li>Region = a geographic area with multiple isolated data centers; Availability Zone (AZ) = one or more discrete data centers within a Region with independent power/networking.</li>
+<li>Designing across multiple AZs gives high availability; across Regions gives disaster recovery / lowest latency to distant users.</li>
+</ul>
+<h4>Core Services</h4>
+<ul>
+<li><b>EC2</b>: resizable virtual servers (instances); billed by instance type/size and hours (or per-second); AMI = the image an instance is launched from.</li>
+<li><b>S3</b>: object storage (not block storage), organized in buckets, virtually unlimited capacity, storage classes (Standard, IA, Glacier for archival, cost vs retrieval-speed trade-off).</li>
+<li><b>VPC</b>: your logically isolated virtual network in AWS — subnets (public/private), route tables, Internet Gateway (public access), NAT Gateway (private subnet outbound-only access).</li>
+<li><b>IAM</b>: manages users, groups, roles, and policies for who can do what — principle of least privilege; Roles are assumed (temporary credentials), unlike long-lived user access keys.</li>
+</ul>
+<h4>Load Balancing, Auto Scaling, Security</h4>
+<ul>
+<li>Elastic Load Balancer (ELB) distributes traffic across multiple EC2 instances/AZs; Auto Scaling adds/removes instances based on demand (elasticity).</li>
+<li>Security Groups = stateful, instance-level virtual firewall (allow rules only); Network ACLs = stateless, subnet-level (allow + deny rules).</li>
+</ul>
+<h4>Backup/DR &amp; Hybrid</h4>
+<ul>
+<li>Snapshots (EBS) and versioning (S3) support backup/recovery; multi-Region replication supports DR strategies.</li>
+<li>Hybrid cloud connects on-prem data centers to AWS via VPN or Direct Connect (dedicated private link) — relevant to an institution extending its own data center to the cloud.</li>
+</ul>
+`},
+{title:"Data Center Operations", priority:"low", html:`
+<h4>Infrastructure Components</h4>
+<ul>
+<li>Core components: servers, storage arrays (SAN/NAS), network gear, power (UPS, generators, PDUs), cooling, racks/cabling, physical security.</li>
+<li>Tier classification (Uptime Institute): Tier I (basic) → Tier IV (fault-tolerant, highest redundancy/uptime) — higher tier = more redundancy in power/cooling paths.</li>
+</ul>
+<h4>Power, Cooling &amp; Redundancy</h4>
+<ul>
+<li>UPS bridges the gap until generators start during a power outage; PDU distributes power within racks.</li>
+<li>Cooling: hot-aisle/cold-aisle containment is the standard layout to improve cooling efficiency; CRAC/CRAH units regulate temperature/humidity.</li>
+<li>Redundancy notations: N (just enough), N+1 (one spare component), 2N (fully duplicated, highest availability).</li>
+</ul>
+<h4>Backup, DR &amp; Business Continuity</h4>
+<ul>
+<li>RPO (Recovery Point Objective) = how much data loss is acceptable (time since last backup); RTO (Recovery Time Objective) = how fast systems must be restored.</li>
+<li>Backup types: Full, Incremental (changes since last backup, fastest backup/slowest restore), Differential (changes since last full, middle ground).</li>
+<li>DR site types: Hot site (near-instant failover, most expensive), Warm site (partially ready), Cold site (infrastructure only, slowest to activate, cheapest).</li>
+</ul>
+<h4>Monitoring, Capacity &amp; Security</h4>
+<ul>
+<li>DCIM (Data Center Infrastructure Management) tools monitor power, cooling, and asset utilization together.</li>
+<li>Capacity planning tracks growth trends to avoid running out of power/cooling/rack space/compute ahead of time.</li>
+<li>Physical security layers: perimeter fencing/access card control, biometric access, CCTV, mantraps for server rooms; logical security = firewalls, access control lists, encryption.</li>
+</ul>
+`},
+{title:"ERP & Database Infrastructure", priority:"med", html:`
+<h4>Relational Database &amp; SQL Basics</h4>
+<ul>
+<li>RDBMS organizes data into tables (rows/records, columns/fields); Primary Key uniquely identifies a row; Foreign Key links to another table's primary key (referential integrity).</li>
+<li>Normalization reduces data redundancy (1NF/2NF/3NF commonly referenced); denormalization trades redundancy for read performance.</li>
+<li>SQL command categories: DDL (CREATE/ALTER/DROP — structure), DML (SELECT/INSERT/UPDATE/DELETE — data), DCL (GRANT/REVOKE — permissions), TCL (COMMIT/ROLLBACK — transactions).</li>
+<li>ACID properties of transactions: Atomicity, Consistency, Isolation, Durability.</li>
+</ul>
+<h4>Backup, Recovery &amp; Performance</h4>
+<ul>
+<li>Database backup types mirror general backup theory: full, incremental, differential, plus transaction log backups for point-in-time recovery.</li>
+<li>Indexing speeds up reads (SELECT/WHERE) but adds overhead to writes (INSERT/UPDATE/DELETE) — a classic trade-off question.</li>
+<li>Performance monitoring: query execution plans, slow query logs, connection pooling, replication (master-slave/read replicas) for read scaling.</li>
+</ul>
+<h4>ERP Infrastructure</h4>
+<ul>
+<li>ERP integrates core business processes (finance, HR, procurement, inventory) into one system with a shared database — reduces data duplication across departments.</li>
+<li>Typical 3-tier ERP architecture: Presentation (client/browser) → Application server (business logic) → Database server (data).</li>
+<li>User/access management in ERP relies on role-based access control (RBAC) mapped to job functions (segregation of duties is an audit-relevant concept — relevant to your background).</li>
+</ul>
+<h4>ERP Security &amp; Integration</h4>
+<ul>
+<li>ERP security concerns: role-based access, audit trails/logging of changes, encryption of sensitive data (financial/HR), patch management for the application server.</li>
+<li>Integration/interoperability: APIs, middleware, and standard data formats (XML/JSON) let ERP talk to other systems (e.g. attendance, payroll, LMS in an academic institute).</li>
+</ul>
+`},
+{title:"IT Service Management & Governance (ITIL)", priority:"high", html:`
+<h4>ITIL Fundamentals</h4>
+<ul>
+<li>ITIL = a framework of best practices for IT Service Management (ITSM) — focuses on aligning IT services with business needs.</li>
+<li>ITIL 4 Service Value Chain activities: Plan, Improve, Engage, Design &amp; Transition, Obtain/Build, Deliver &amp; Support.</li>
+</ul>
+<h4>Incident, Problem, Change, Asset/Config Management</h4>
+<ul>
+<li><b>Incident Management</b>: restore normal service ASAP after an unplanned interruption — the immediate fix, not necessarily the root cause.</li>
+<li><b>Problem Management</b>: finds and addresses the <i>root cause</i> of one or more incidents to prevent recurrence — this Incident-vs-Problem distinction is a classic exam question.</li>
+<li><b>Change Management</b>: controls the lifecycle of changes to minimize risk — Standard (pre-approved, low-risk), Normal (needs assessment/approval via Change Advisory Board), Emergency (urgent, expedited approval) change types.</li>
+<li><b>Asset Management</b>: tracks the financial/ownership lifecycle of IT assets; <b>Configuration Management</b> tracks technical relationships between assets/services, stored in a CMDB (Configuration Management Database), with each item as a CI (Configuration Item).</li>
+</ul>
+<h4>SLAs, Vendor Management, Risk</h4>
+<ul>
+<li>SLA (Service Level Agreement) = the formal commitment between IT and the business/customer on service targets (uptime, response time); OLA = the internal equivalent between IT teams.</li>
+<li>Vendor management: contract/SLA tracking, performance reviews, renewal negotiation — ties directly to procurement/audit-type work.</li>
+<li>Risk management cycle: Identify → Assess (likelihood × impact) → Mitigate/Treat → Monitor/Review.</li>
+</ul>
+<h4>Documentation</h4>
+<ul>
+<li>IT documentation: SOPs, network diagrams, runbooks, asset registers — supports audits and business continuity, and is an area your correspondence/audit background directly maps to.</li>
+</ul>
+`},
+{title:"IT Infrastructure Monitoring & Troubleshooting", priority:"med", html:`
+<h4>Monitoring Fundamentals</h4>
+<ul>
+<li>Monitoring categories: availability (up/down), performance (CPU/memory/disk/latency), and capacity (trend toward exhaustion).</li>
+<li>SNMP is the classic protocol for polling network device health; syslog centralizes log collection from multiple devices.</li>
+<li>Thresholds/alerting: set on key metrics so issues are flagged before they become outages (proactive vs reactive monitoring).</li>
+</ul>
+<h4>Event/Log Analysis &amp; RCA</h4>
+<ul>
+<li>Root Cause Analysis (RCA) methods: the "5 Whys", fishbone/Ishikawa diagrams — used to move from symptom to underlying cause (ties to Problem Management in ITIL).</li>
+<li>Correlating logs across systems (firewall + server + application) is often needed to find the real cause of an incident, not just the visible symptom.</li>
+</ul>
+<h4>Troubleshooting Methodology</h4>
+<ul>
+<li>A standard structured approach: Identify the problem → Establish a theory of probable cause → Test the theory → Establish a plan of action → Implement → Verify full functionality → Document.</li>
+<li>Always change one variable at a time so you can attribute the fix (or failure) correctly.</li>
+</ul>
+<h4>Capacity &amp; Availability Management</h4>
+<ul>
+<li>Availability is often expressed as a percentage of uptime (e.g. "five nines" = 99.999%) tied to SLA commitments.</li>
+<li>Capacity management forecasts future resource needs from current utilization trends to avoid performance degradation.</li>
+</ul>
+`},
+{title:"General IT Concepts", priority:"low", html:`
+<h4>Operating Systems &amp; Hardware</h4>
+<ul>
+<li>OS core functions: process management, memory management, file system management, device management, security/access control.</li>
+<li>Hardware basics: CPU (clock speed/cores), RAM (volatile working memory) vs storage (non-volatile — HDD vs SSD, SSD faster with no moving parts), motherboard, PSU.</li>
+<li>Peripherals and interfaces: USB versions/speeds, HDMI/DisplayPort (video), common printer/scanner troubleshooting basics.</li>
+</ul>
+<h4>Storage Technologies</h4>
+<ul>
+<li>DAS (Direct Attached Storage) vs NAS (Network Attached Storage, file-level, uses protocols like NFS/SMB) vs SAN (Storage Area Network, block-level, high-performance, typically Fibre Channel/iSCSI).</li>
+<li>RAID levels: RAID 0 (striping, speed, no redundancy), RAID 1 (mirroring, redundancy, halves usable capacity), RAID 5 (striping + distributed parity, tolerates 1 disk failure), RAID 10 (mirror + stripe, best performance+redundancy, needs 4+ disks).</li>
+</ul>
+<h4>Security Awareness</h4>
+<ul>
+<li>Common threats: phishing (social engineering via email), malware/ransomware, MITM attacks — basic awareness-level distinctions are enough here.</li>
+<li>Multi-factor authentication (MFA) combines something you know/have/are for stronger login security.</li>
+</ul>
+<h4>Emerging Tech &amp; Digital Transformation in Higher Ed</h4>
+<ul>
+<li>Trends relevant to an academic institute context: cloud-first infrastructure, AI/automation in admin workflows, IoT on campus, cybersecurity for research/student data, LMS and ERP-driven digital campuses.</li>
+<li>Digital transformation in higher education broadly means shifting manual/paper processes (admissions, records, correspondence — close to your own background) into integrated digital systems.</li>
+</ul>
+`}
+];
+
+const notesContainer = document.getElementById('notes-container');
+notesData.forEach((mod, i)=>{
+  const rack = document.createElement('div');
+  rack.className='rack';
+  rack.innerHTML = `
+    <div class="rack-head">
+      <span class="led ${mod.priority}"></span>
+      <span class="idx">${String(i+1).padStart(2,'0')}</span>
+      <span class="title">${mod.title}</span>
+      <span class="prio">${mod.priority}</span>
+      <span class="chev">▸</span>
+    </div>
+    <div class="rack-body"><div class="rack-body-inner">${mod.html}</div></div>
+  `;
+  const head = rack.querySelector('.rack-head');
+  head.addEventListener('click', ()=>{
+    const body = rack.querySelector('.rack-body');
+    const isOpen = rack.classList.contains('open');
+    if(isOpen){
+      body.style.maxHeight = null;
+      rack.classList.remove('open');
+    } else {
+      rack.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 'px';
+    }
+  });
+  notesContainer.appendChild(rack);
+});
+document.getElementById('notes-count-tag').textContent = notesData.length + ' modules';
+
+/* ============ QUESTION BANK ============ */
+/* {m: moduleName, q: question, o:[4 options], c: correctIndex(0-3), e: explanation} */
+const QBANK = [
+{m:"Windows Server Administration", q:"In Active Directory, which term describes the security boundary that contains one or more domains sharing a common schema and global catalog?", o:["Organizational Unit","Forest","Site","Tree"], c:1, e:"A Forest is the top-level security boundary in AD; all domains within it share a common schema, configuration, and global catalog."},
+{m:"Windows Server Administration", q:"Which AD DS component holds a partial, searchable replica of every object in the forest, enabling fast cross-domain searches and UPN logons?", o:["Domain Controller","Global Catalog server","RID Master","Read-Only Domain Controller"], c:1, e:"The Global Catalog stores a partial attribute set of all objects across the forest so searches and certain logons do not require contacting every domain."},
+{m:"Windows Server Administration", q:"What is the correct Group Policy processing order when policies conflict (lowest to highest precedence)?", o:["Domain, Site, Local, OU","Local, Site, Domain, OU","OU, Domain, Site, Local","Site, Local, OU, Domain"], c:1, e:"GPOs apply in the order Local -> Site -> Domain -> OU (LSDOU); settings from the closest OU generally win unless overridden by Enforced or Block Inheritance."},
+{m:"Windows Server Administration", q:"Which command immediately forces Group Policy to reapply on a Windows machine without waiting for the background refresh interval?", o:["gpresult /r","gpupdate /force","dcdiag /v","secedit /refreshpolicy"], c:1, e:"gpupdate /force reapplies all policy settings immediately, regardless of whether they have changed since the last refresh."},
+{m:"Windows Server Administration", q:"Which FSMO role is unique per forest (not per domain)?", o:["RID Master","PDC Emulator","Infrastructure Master","Schema Master"], c:3, e:"Schema Master and Domain Naming Master are forest-wide, one-per-forest roles. RID Master, PDC Emulator, and Infrastructure Master exist once per domain."},
+{m:"Windows Server Administration", q:"A DHCP client that cannot reach a DHCP server sends a broadcast for an IP but times out. What Microsoft feature auto-assigns it a fallback 169.254.x.x address?", o:["APIPA","DORA","NAT","WINS"], c:0, e:"Automatic Private IP Addressing (APIPA) assigns a 169.254.0.0/16 address when no DHCP server responds, allowing only local-segment communication."},
+{m:"Windows Server Administration", q:"Which DNS record type is used to map a hostname to an IPv4 address?", o:["CNAME","MX","A","PTR"], c:2, e:"An A record maps a hostname to an IPv4 address. AAAA does the same for IPv6, CNAME is an alias, and PTR does reverse (IP-to-name) lookups."},
+{m:"Windows Server Administration", q:"When NTFS permissions and Share permissions differ for the same network-accessed folder, which permission ultimately applies?", o:["Share permission always wins","NTFS permission always wins","The most restrictive of the two","The most permissive of the two"], c:2, e:"When accessing a resource over the network, Windows applies the more restrictive of the combined Share and NTFS permissions."},
+{m:"Windows Server Administration", q:"What is the primary purpose of installing Windows Server in 'Server Core' mode?", o:["To enable a full desktop GUI","To reduce attack surface and resource footprint by removing most GUI components","To disable PowerShell remoting","To convert the server into a domain controller automatically"], c:1, e:"Server Core omits most of the graphical shell, reducing the attack surface, patching overhead, and resource usage; it is managed via PowerShell/remote tools."},
+{m:"Windows Server Administration", q:"Which technology provides point-in-time snapshots that enable the 'Previous Versions' file recovery feature on Windows Server?", o:["BitLocker","Volume Shadow Copy Service (VSS)","Storage Spaces","Distributed File System (DFS)"], c:1, e:"VSS creates shadow copies of volumes at scheduled points, which underlies the Previous Versions/Shadow Copies restore feature."},
+{m:"Windows Server Administration", q:"In DHCP, which option number typically conveys the default gateway to clients?", o:["Option 3","Option 6","Option 15","Option 51"], c:0, e:"Option 3 (Router) supplies the default gateway address; Option 6 is DNS servers, Option 15 is DNS domain name, and Option 51 is lease duration."},
+{m:"Windows Server Administration", q:"What does the acronym OU stand for in Active Directory, and what is its main purpose?", o:["Operational Unit; to group physical servers","Organizational Unit; to organize objects and delegate administration/apply GPOs","Output Utility; to manage print servers","Overlay Unit; to manage VLANs"], c:1, e:"An Organizational Unit is a container used to organize AD objects logically and is the typical level at which Group Policies are linked and admin tasks delegated."},
+{m:"Windows Server Administration", q:"Which trust relationship type allows authentication requests to pass automatically through an entire chain of domains within the same forest?", o:["Non-transitive trust","External trust","Transitive trust","Shortcut trust only"], c:2, e:"Trusts within a forest are transitive by default, meaning trust automatically extends along the domain hierarchy without needing an explicit trust for every domain pair."},
+{m:"Windows Server Administration", q:"Which built-in Windows tool would you use to view Application, System, and Security logs for troubleshooting?", o:["Event Viewer","Task Scheduler","Device Manager","Server Manager"], c:0, e:"Event Viewer displays structured logs (Application, System, Security, etc.) that record system, application, and security-related events."},
+{m:"Windows Server Administration", q:"What is the main functional difference between a Windows Server 'Role' and a 'Feature'?", o:["Roles and Features are identical terms","A Role provides a primary server function (e.g., DNS, AD DS); a Feature supports or enhances server functionality", "A Feature can only be installed on Server Core","A Role cannot be removed once installed"], c:1, e:"Roles define the primary purpose of a server (like File Server or AD DS), while Features are supporting capabilities (like .NET Framework or Failover Clustering) that may support one or more roles."},
+{m:"Windows Server Administration", q:"Which utility displays the Resultant Set of Policy (RSoP) actually applied to a user or computer?", o:["gpupdate","gpresult","dcdiag","whoami"], c:1, e:"gpresult /r (or the GUI RSoP snap-in) reports which GPOs were applied and their winning settings for a given user/computer."},
+{m:"Windows Server Administration", q:"Loopback processing in Group Policy is primarily used to:", o:["Apply computer-based GPOs to user settings, useful for shared/kiosk machines","Disable DNS on a server","Force replication between domain controllers","Encrypt DHCP lease traffic"], c:0, e:"Loopback processing makes user policy settings dependent on the computer's OU rather than the user's own OU -- common in kiosks, labs, or terminal servers."},
+{m:"Windows Server Administration", q:"Which Windows Server edition is designed for highly virtualized datacenters and includes Storage Spaces Direct and Shielded VMs, unlike the other edition?", o:["Standard","Datacenter","Essentials","Foundation"], c:1, e:"Datacenter edition includes unlimited virtualization rights plus advanced features like Storage Spaces Direct and Shielded VMs, not available in Standard."},
+{m:"Windows Server Administration", q:"What is the main purpose of DFS (Distributed File System) in Windows Server?", o:["Encrypting hard drives","Providing a unified logical namespace across file shares on multiple servers","Managing DNS zones","Monitoring CPU performance"], c:1, e:"DFS lets administrators present multiple shared folders across different servers under a single, unified namespace/path for users."},
+{m:"Windows Server Administration", q:"Which command-line tool is commonly used on Windows Server to diagnose domain controller and AD replication health?", o:["dcdiag","ipconfig","tracert","netsh"], c:0, e:"dcdiag runs a suite of diagnostic tests against domain controllers, checking replication, DNS, and other AD health indicators."},
+{m:"Windows Server Administration", q:"In a DHCP failover/split-scope configuration, the main goal is to:", o:["Increase lease time indefinitely","Provide high availability of IP address assignment if one DHCP server fails","Encrypt DHCP broadcast traffic","Restrict DHCP to a single VLAN"], c:1, e:"Split-scope or DHCP failover configurations ensure that if one DHCP server becomes unavailable, clients can still obtain/renew leases from the other."},
+{m:"Windows Server Administration", q:"Which of the following best describes the function of WINS in older Windows networks?", o:["Resolves NetBIOS names to IP addresses","Encrypts network traffic","Distributes software updates","Manages user profiles"], c:0, e:"WINS (Windows Internet Name Service) resolves NetBIOS computer names to IP addresses, a legacy service largely superseded by DNS."},
+{m:"Windows Server Administration", q:"An administrator needs to ensure a critical GPO setting cannot be overridden by any child OU's policy. Which setting should be applied?", o:["Block Inheritance","Enforced (No Override)","Loopback Processing","Security Filtering"], c:1, e:"Setting a GPO to Enforced ensures its settings cannot be overridden by GPOs linked at lower levels (like child OUs), even if those use Block Inheritance."},
+{m:"Windows Server Administration", q:"Which feature would prevent a lower-level OU's Block Inheritance setting from stopping a critical top-level GPO from applying?", o:["Security filtering","WMI filtering","Enforced link","Loopback merge mode"], c:2, e:"An Enforced GPO link overrides Block Inheritance set at a lower container, guaranteeing the policy still applies."},
+{m:"Windows Server Administration", q:"What does the acronym GPO stand for?", o:["Group Policy Object","General Purpose Operation","Global Print Option","Group Provisioning Order"], c:0, e:"GPO stands for Group Policy Object, a collection of settings applied to users/computers within AD sites, domains, or OUs."},
+{m:"Windows Server Administration", q:"Which type of DNS zone allows a secondary DNS server to receive a read-only copy of zone data from a primary server?", o:["Stub zone","Secondary zone","Forward lookup zone only","Reverse lookup zone only"], c:1, e:"A Secondary zone holds a read-only replicated copy of a primary zone's records, providing redundancy and load distribution for name resolution."},
+{m:"Windows Server Administration", q:"Which Windows Server feature would be most appropriate for encrypting an entire volume, including the operating system drive?", o:["EFS (Encrypting File System)","BitLocker","IPsec","NTFS permissions"], c:1, e:"BitLocker provides full-volume encryption (including the OS volume), while EFS encrypts individual files/folders for the logged-in user."},
+{m:"Windows Server Administration", q:"Which PowerShell cmdlet family prefix is typically used to manage Active Directory objects (e.g., creating users)?", o:["Get-Service","New-ADUser","Set-NetAdapter","Add-Computer"], c:1, e:"The ActiveDirectory PowerShell module provides cmdlets like New-ADUser, Get-ADUser, and Set-ADUser for managing AD objects directly from the shell."},
+{m:"Windows Server Administration", q:"A user reports they cannot resolve internal hostnames but can browse the internet by IP address. What should be checked first?", o:["DHCP scope options for the DNS server address","BitLocker configuration","VLAN trunk configuration","RAID controller status"], c:0, e:"If external IP-based access works but name resolution fails, the client's configured DNS server (often distributed via DHCP Option 6) is the first thing to check."},
+{m:"Windows Server Administration", q:"What is the purpose of Windows Server Backup's system state backup?", o:["Backing up only user documents","Capturing OS-critical components like AD database, registry, and boot files for recovery","Backing up print queues only","Creating a VM snapshot"], c:1, e:"A System State backup captures core OS components (registry, boot files, AD DS database on a DC, etc.) needed to recover a server's operating environment."},
+{m:"Windows Server Administration", q:"Which performance monitoring tool provides real-time counters for CPU, memory, disk, and network utilization on Windows Server?", o:["Performance Monitor (PerfMon)","Disk Management","Device Manager","Local Security Policy"], c:0, e:"Performance Monitor (PerfMon) lets administrators track and log system performance counters in real time or historically for capacity/troubleshooting analysis."},,
+{m:"Linux Server Administration", q:"Where are hashed user passwords stored on a modern Linux system (not the general user account info)?", o:["/etc/passwd","/etc/shadow","/etc/group","/etc/security"], c:1, e:"/etc/passwd holds basic account info (username, UID, GID, home dir, shell) while the actual hashed passwords are kept in /etc/shadow, readable only by root."},
+{m:"Linux Server Administration", q:"What does the permission set 'rwxr-xr-x' correspond to in numeric (octal) form?", o:["755","744","644","775"], c:0, e:"rwx=7 (owner), r-x=5 (group), r-x=5 (others) gives 755 -- a very common permission for executables and directories."},
+{m:"Linux Server Administration", q:"Which special permission bit, when set on a directory, causes new files created inside to inherit the directory's group ownership?", o:["SUID","SGID","Sticky bit","umask"], c:1, e:"The SGID bit on a directory makes new files/subdirectories created within it inherit the parent directory's group, useful for shared team directories."},
+{m:"Linux Server Administration", q:"What is the purpose of the sticky bit commonly set on /tmp?", o:["Prevents any user from creating files","Allows only the file owner (or root) to delete/rename files even if others have write access to the directory","Encrypts files automatically","Compresses files on write"], c:1, e:"The sticky bit on a world-writable directory like /tmp ensures users can only delete or rename their own files, not others', even though the directory itself is writable by all."},
+{m:"Linux Server Administration", q:"Which package manager command family is used on RHEL/CentOS-based systems (modern versions)?", o:["apt","dnf/yum","pacman","zypper"], c:1, e:"RHEL/CentOS/Fedora-family distributions use yum (legacy) or dnf (modern) with underlying rpm packages; Debian/Ubuntu use apt/dpkg."},
+{m:"Linux Server Administration", q:"What Linux process state indicates a process has finished execution but its exit status has not yet been read by its parent?", o:["Sleeping","Zombie","Stopped","Orphan"], c:1, e:"A zombie process has completed but remains in the process table until the parent reads (reaps) its exit status via wait()."},
+{m:"Linux Server Administration", q:"Which command is used to send a forceful, immediate termination signal (SIGKILL) to a process by PID?", o:["kill -9 PID","kill -1 PID","stop PID","nice PID"], c:0, e:"kill -9 sends SIGKILL, which terminates a process immediately without allowing it to clean up -- signal 15 (SIGTERM, the default) is the graceful request."},
+{m:"Linux Server Administration", q:"On a modern Linux distribution using systemd, which command enables a service to start automatically at boot?", o:["systemctl start <service>","systemctl enable <service>","systemctl status <service>","systemctl mask <service>"], c:1, e:"systemctl enable configures a service's boot-time symlinks so it starts automatically at future boots; systemctl start only starts it for the current session."},
+{m:"Linux Server Administration", q:"In LVM (Logical Volume Manager), what is the correct hierarchy from physical disk to usable filesystem space?", o:["Logical Volume -> Volume Group -> Physical Volume","Physical Volume -> Volume Group -> Logical Volume","Volume Group -> Logical Volume -> Physical Volume","Physical Volume -> Logical Volume -> Volume Group"], c:1, e:"Physical disks/partitions become Physical Volumes (PVs), which are pooled into a Volume Group (VG), from which Logical Volumes (LVs) are carved out and formatted with a filesystem."},
+{m:"Linux Server Administration", q:"Which file defines which filesystems are automatically mounted at boot time in Linux?", o:["/etc/mtab","/etc/fstab","/etc/mounts","/etc/disks"], c:1, e:"/etc/fstab lists filesystems, their mount points, types, and options to be mounted automatically at system startup."},
+{m:"Linux Server Administration", q:"Which command shows currently active network interfaces and their IP addresses on a modern Linux system (replacing the deprecated ifconfig)?", o:["ip addr","netstat -a","route -n","ss -a"], c:0, e:"'ip addr' (from the iproute2 suite) is the modern replacement for the deprecated ifconfig command for viewing interface and IP configuration."},
+{m:"Linux Server Administration", q:"What is stored in a crontab entry, and which command is used to edit a user's crontab?", o:["Scheduled/recurring jobs; crontab -e","Environment variables; env -e","Firewall rules; iptables -e","User permissions; visudo"], c:0, e:"Crontab entries define scheduled recurring tasks (time pattern + command); crontab -e opens the current user's crontab for editing."},
+{m:"Linux Server Administration", q:"Which directory in the Linux filesystem hierarchy is used for variable data such as logs and mail spools?", o:["/var","/etc","/opt","/usr"], c:0, e:"/var holds variable data that changes during system operation, including logs (/var/log), mail queues, and spool files."},
+{m:"Linux Server Administration", q:"Which command displays real-time, continuously updating information about running processes and resource usage?", o:["ps aux","top","cat /proc/cpuinfo","ls -l"], c:1, e:"top (or htop) provides a live, auto-refreshing view of processes and system resource utilization, unlike 'ps aux' which is a one-time snapshot."},
+{m:"Linux Server Administration", q:"What is the primary purpose of SELinux or AppArmor on a Linux server?", o:["Package management","Mandatory access control to restrict what processes can do, beyond standard permissions","Disk partitioning","Network routing"], c:1, e:"SELinux and AppArmor implement Mandatory Access Control (MAC), enforcing fine-grained policies on what actions processes/applications may perform, beyond discretionary Unix permissions."},
+{m:"Linux Server Administration", q:"Which Linux command changes the owner and group of a file in a single command?", o:["chmod user:group file","chown user:group file","chgrp user:group file","usermod user:group file"], c:1, e:"chown user:group file changes both the owning user and group of a file/directory in one command."},
+{m:"Linux Server Administration", q:"What does 'umask 022' effectively do for newly created files?", o:["Sets file permissions to exactly 022","Subtracts write permission for group and others from the default, commonly yielding 644 for files","Deletes files older than 22 days","Grants full permissions to all users"], c:1, e:"umask defines which permission bits are removed from the default (666 for files, 777 for directories); umask 022 removes write for group/others, typically resulting in 644 for new files."},
+{m:"Linux Server Administration", q:"Which log location is most commonly checked first for authentication/login failures on a Debian/Ubuntu server?", o:["/var/log/auth.log","/var/log/dmesg","/var/log/dpkg.log","/var/log/cron.log"], c:0, e:"/var/log/auth.log (on Debian/Ubuntu; /var/log/secure on RHEL-based systems) records authentication attempts, sudo usage, and SSH login activity."},
+{m:"Linux Server Administration", q:"On a systemd-based Linux server, which command lets you view logs collected by the systemd journal?", o:["journalctl","dmesg -w","tail -f /var/log/syslog only","rsyslogd -v"], c:0, e:"journalctl queries and displays logs from the systemd journal, which centralizes boot, kernel, and service logs on modern distributions."},
+{m:"Linux Server Administration", q:"A shell script begins with the line '#!/bin/bash'. What is this line called and what does it do?", o:["A comment; ignored entirely by the shell","A shebang; tells the OS which interpreter to run the script with","A variable declaration for bash version","A syntax error in most distributions"], c:1, e:"The shebang (#!) line tells the kernel which interpreter (here, /bin/bash) should execute the rest of the script file."},
+{m:"Linux Server Administration", q:"Which command would you use to check disk space usage per filesystem/mount point?", o:["du -sh","df -h","free -h","lsblk -f"], c:1, e:"df -h reports filesystem-level disk space usage in human-readable form; du reports usage of files/directories, not whole filesystems."},
+{m:"Linux Server Administration", q:"What is the effect of the SUID (Set User ID) permission bit on an executable file?", o:["The file runs with the permissions of the user who owns the file, not the user executing it","The file becomes read-only","The file is automatically backed up","The file cannot be deleted"], c:0, e:"SUID causes an executable to run with the privileges of its owner (often root) regardless of which user launches it -- classic example: the 'passwd' command."},
+{m:"Linux Server Administration", q:"Which filesystem type is commonly used as the default on many modern Linux distributions and supports journaling?", o:["FAT32","ext4","NTFS","exFAT"], c:1, e:"ext4 is a widely used journaling filesystem on Linux, offering better performance and reliability (via journaling for crash recovery) over older ext2/ext3."},
+{m:"Linux Server Administration", q:"Which utility would an administrator use to partition a new disk before creating a filesystem on it?", o:["fdisk or parted","mkfs alone without partitioning ever","chmod","crontab"], c:0, e:"fdisk (MBR-focused) or parted (supports GPT, larger disks) are used to create/modify partition tables before formatting with mkfs."},
+{m:"Linux Server Administration", q:"What is the recommended hardening practice regarding root login over SSH?", o:["Always allow root login for convenience","Disable direct root SSH login and require sudo from a named account with key-based auth","Use root with a simple shared password","Enable root login only over Telnet"], c:1, e:"Best practice disables direct root SSH login (PermitRootLogin no), forcing administrators to log in as a named user and elevate via sudo, improving auditability and security."},
+{m:"Linux Server Administration", q:"Which command lists all currently loaded kernel modules on a Linux system?", o:["lsmod","modprobe -l","insmod -a","kernelctl list"], c:0, e:"lsmod displays currently loaded kernel modules; modprobe is used to load/unload modules (with dependency resolution)."},
+{m:"Linux Server Administration", q:"In a shell script, which construct is used to repeat a block of commands for each item in a list?", o:["if/then","for loop","case statement","function() only"], c:1, e:"A for loop (e.g., 'for i in list; do ... done') iterates over each item in a list, executing the loop body for each one."},
+{m:"Linux Server Administration", q:"What does the command 'ss -tuln' typically show?", o:["A list of installed packages","Listening TCP/UDP sockets and their ports, in numeric form","Disk usage by user","Currently mounted filesystems"], c:1, e:"ss -tuln lists TCP/UDP listening sockets without resolving hostnames/services, helping identify which ports/services are open on the server."},
+{m:"Linux Server Administration", q:"Which of these is NOT a typical Linux server hardening measure?", o:["Applying security patches promptly","Disabling unused services and ports","Running all services as the root user by default","Using key-based SSH authentication instead of passwords"], c:2, e:"Running services as root unnecessarily increases the impact of any compromise; hardening best practice runs services with the least privilege necessary, not as root by default."},
+{m:"Linux Server Administration", q:"What is the main advantage of LVM over traditional fixed disk partitioning?", o:["It requires no disks at all","It allows online resizing of logical volumes and pooling of storage across multiple disks","It eliminates the need for a filesystem","It automatically encrypts all data"], c:1, e:"LVM abstracts physical storage into a flexible pool, allowing logical volumes to be resized, extended across multiple physical disks, and managed without unmounting in many cases."},,
+{m:"Virtualization Technologies", q:"What type of hypervisor is VMware ESXi?", o:["Type-2, installed on top of a host OS","Type-1, installed directly on bare-metal hardware","A container runtime, not a hypervisor","A cloud-only virtual hypervisor"], c:1, e:"ESXi is a Type-1 (bare-metal) hypervisor that installs directly on physical server hardware without requiring an underlying general-purpose OS."},
+{m:"Virtualization Technologies", q:"What is the main role of vCenter Server in a VMware environment?", o:["It replaces ESXi on each host","It centrally manages multiple ESXi hosts and enables cluster features like vMotion, DRS, and HA","It is a backup-only appliance","It only manages virtual switches"], c:1, e:"vCenter Server is the centralized management platform that lets administrators manage multiple ESXi hosts as a single environment and enables advanced features like clustering, vMotion, DRS, and HA."},
+{m:"Virtualization Technologies", q:"Which VMware feature automatically restarts VMs on other hosts in a cluster if their original host fails?", o:["DRS","vMotion","HA (High Availability)","Storage vMotion"], c:2, e:"HA (High Availability) detects host failure and automatically restarts the affected VMs on other healthy hosts in the cluster, though with some downtime during the restart."},
+{m:"Virtualization Technologies", q:"Which VMware feature proactively balances VM workloads across hosts in a cluster using live migration, without any downtime?", o:["HA","DRS (Distributed Resource Scheduler)","Snapshot Manager","Fault Tolerance"], c:1, e:"DRS continuously monitors resource usage and uses vMotion to redistribute VMs across hosts to balance load, all without interrupting the running VM."},
+{m:"Virtualization Technologies", q:"What is required for vMotion to migrate a running VM between two ESXi hosts with zero downtime?", o:["The VM must be powered off first","Shared storage accessible to both hosts (in most configurations)","Both hosts must run different hypervisor vendors","The VM must have no virtual NICs"], c:1, e:"Traditional vMotion requires both source and destination hosts to have access to the same shared storage (e.g., a SAN/NAS datastore) so the VM's disk does not need to move."},
+{m:"Virtualization Technologies", q:"What does Storage vMotion do, as distinct from regular vMotion?", o:["Migrates a running VM's disk files between datastores with no downtime","Migrates a VM's CPU/RAM state only","Backs up VM snapshots to tape","Converts a VM to a physical machine"], c:0, e:"Storage vMotion live-migrates a VM's virtual disk files from one datastore to another while the VM keeps running, independent of (or alongside) a compute-level vMotion."},
+{m:"Virtualization Technologies", q:"A VM snapshot is best described as:", o:["A full independent backup copy of the VM","A point-in-time state capture that depends on the original VM disk and is not a substitute for backup","An encrypted archive of the VM","A clone that can run independently"], c:1, e:"A snapshot preserves the VM's state at a point in time but is dependent on the base disk chain -- it is not a standalone backup and should not be kept indefinitely, as chained snapshots degrade performance."},
+{m:"Virtualization Technologies", q:"What is the main difference between a VM template and a VM clone?", o:["A template is a master image used to deploy multiple new VMs; a clone is a direct copy of an existing VM","They are functionally identical","A clone cannot be powered on","A template can only be created from a physical machine"], c:0, e:"A template is a reusable master image (cannot be powered on directly) used to rapidly deploy new, consistent VMs, while a clone is an immediate independent copy of an existing VM."},
+{m:"Virtualization Technologies", q:"In vSphere resource pools, what is the purpose of a 'reservation'?", o:["Guarantees a minimum amount of CPU/RAM to a VM or pool","Sets a hard cap that a VM cannot exceed","Deletes unused resources automatically","Encrypts resource allocation data"], c:0, e:"A reservation guarantees a minimum amount of a resource (CPU/RAM) will be available to the VM or pool, protecting it from contention; a 'limit' caps the maximum instead."},
+{m:"Virtualization Technologies", q:"Which portable format is commonly used to export/import VMs between different virtualization platforms?", o:["OVF/OVA","VMDK only","ISO","VHD only"], c:0, e:"OVF (Open Virtualization Format) and its packaged form OVA are open, portable standards for describing and distributing virtual machines across platforms."},
+{m:"Virtualization Technologies", q:"What is a Distributed vSwitch (vDS) primarily used for compared to a Standard vSwitch?", o:["Only single-host networking","Centralized network configuration and management across multiple ESXi hosts in a cluster","Physical cabling replacement","Only IPv6 traffic"], c:1, e:"A Distributed vSwitch is configured once at the vCenter level and applies consistently across all hosts in a cluster, unlike a Standard vSwitch which must be configured per host."},
+{m:"Virtualization Technologies", q:"What is the function of a port group on a vSwitch?", o:["Defines VLAN tagging and security/traffic-shaping policy for connected VM network adapters","Assigns IP addresses to physical NICs","Encrypts VM disk files","Schedules VM backups"], c:0, e:"Port groups define network policies (VLAN ID, security settings, traffic shaping) applied to the virtual NICs of VMs connected to that group on the vSwitch."},
+{m:"Virtualization Technologies", q:"Which VMware feature keeps a secondary copy of a VM running in lockstep on another host so there is zero downtime and zero data loss on host failure?", o:["High Availability (HA)","Fault Tolerance (FT)","DRS","Storage vMotion"], c:1, e:"Fault Tolerance runs a live shadow instance of the VM on a second host in virtual lockstep, providing continuous availability with no interruption, unlike HA which restarts the VM after failure."},
+{m:"Virtualization Technologies", q:"What does RPO stand for in the context of VM backup and disaster recovery planning?", o:["Recovery Point Objective -- maximum acceptable data loss measured in time","Resource Planning Operation","Redundant Power Output","Replication Priority Order"], c:0, e:"RPO defines the maximum tolerable amount of data loss, measured as time since the last good backup/replication point."},
+{m:"Virtualization Technologies", q:"Which of the following best describes 'overcommitment' of resources in virtualization?", o:["Allocating more virtual resources (CPU/RAM) to VMs than physically exist on the host, relying on not all VMs peaking simultaneously","Under-provisioning a VM so it always runs slowly","A licensing violation","A type of snapshot"], c:0, e:"Overcommitment allocates more virtual CPU/RAM across VMs than the physical host actually has, a common practice since VMs rarely need their full allocation simultaneously -- but it carries contention risk if usage spikes."},
+{m:"Virtualization Technologies", q:"An ESXi host loses network connectivity to vCenter but the VMs on it keep running. What does this indicate?", o:["The VMs must also stop, since ESXi cannot function without vCenter","ESXi can continue running VMs independently; vCenter is a management layer, not a hypervisor dependency","All VMs are automatically deleted","DRS will immediately shut down the host"], c:1, e:"ESXi itself is the hypervisor and continues running VMs even if vCenter (the management layer) becomes unreachable; only cluster-wide features like vMotion/DRS/HA orchestration are affected."},
+{m:"Virtualization Technologies", q:"What is the primary security benefit of a Shielded VM in VMware environments?", o:["Faster boot time","Protects VM data and state (including from privileged infrastructure admins) via encryption and secure boot","Reduces VM size on disk","Automatically patches the guest OS"], c:1, e:"Shielded VMs use encryption and secure boot to protect a VM's data and configuration even from someone with administrative access to the underlying virtualization infrastructure."},
+{m:"Virtualization Technologies", q:"Which statement about virtual CPUs (vCPUs) is correct?", o:["A vCPU must map 1:1 to a dedicated physical core at all times","Multiple VMs can share and time-slice the same physical CPU cores via the hypervisor scheduler","vCPUs cannot be added after VM creation under any circumstance","vCPUs eliminate the need for a hypervisor scheduler"], c:1, e:"The hypervisor's CPU scheduler allows multiple VMs' vCPUs to share physical cores through time-slicing, which is what makes overcommitment and consolidation possible."},
+{m:"Virtualization Technologies", q:"What is the purpose of VM snapshot consolidation?", o:["Merges accumulated snapshot delta files back into the base disk to reclaim space and restore performance","Creates additional snapshots automatically","Deletes the base VM disk","Converts snapshots into templates"], c:0, e:"Over time, chained snapshot delta files degrade performance and consume space; consolidation merges these deltas back into the base disk, which is a routine maintenance task."},
+{m:"Virtualization Technologies", q:"In a VMware cluster, what does 'admission control' primarily govern?", o:["Which users can log into vCenter","Whether HA will allow powering on a VM if doing so would violate configured failover capacity","Network VLAN tagging","Backup schedule timing"], c:1, e:"HA admission control ensures enough spare capacity is reserved in the cluster to fail over VMs if a host fails, and will block powering on new VMs if it would violate that reserved capacity."},
+{m:"Virtualization Technologies", q:"Which of the following is the best practice regarding long-term retention of VM snapshots?", o:["Keep snapshots indefinitely as a backup strategy","Delete or consolidate snapshots promptly after their short-term purpose (e.g., testing/patching) is done","Take a new snapshot every hour and never delete any","Snapshots should replace regular backup solutions entirely"], c:1, e:"Snapshots are meant for short-term use cases (like before a risky change); they should be removed/consolidated soon after, since long snapshot chains hurt performance and are not a real backup."},
+{m:"Virtualization Technologies", q:"What does 'VM density' typically refer to in a virtualization context?", o:["The physical size of a VM's virtual disk","The number of VMs successfully running on a given physical host","VM network bandwidth","The number of vCenter servers deployed"], c:1, e:"VM density describes how many virtual machines a physical host can support, driven by CPU/RAM/storage capacity and the workloads' actual resource demands."},
+{m:"Virtualization Technologies", q:"Site Recovery Manager (SRM) style DR orchestration tools are primarily used to:", o:["Automate and orchestrate failover of VMs to a secondary/DR site with predictable, tested recovery plans","Replace the need for backups entirely","Manage Wi-Fi access points","Configure VLAN trunking"], c:0, e:"DR orchestration tools like SRM automate the failover (and failback) sequence of VMs to a secondary site, allowing recovery plans to be tested and executed predictably rather than manually."},
+{m:"Virtualization Technologies", q:"Which of these is an example of a virtual networking security control at the port group level?", o:["Promiscuous mode / MAC address change / forged transmits policies","RAID level selection","CPU affinity settings","Disk provisioning type"], c:0, e:"Port group security policies (promiscuous mode, MAC address changes, forged transmits) control what a VM's virtual NIC is permitted to do on the virtual network, a key virtualization-specific security control."},
+{m:"Virtualization Technologies", q:"What is 'thin provisioning' in the context of VM virtual disks?", o:["Allocating the full disk size immediately on the datastore","Allocating storage on demand as data is actually written, so the file grows over time up to its defined maximum","A type of network adapter","A CPU scheduling algorithm"], c:1, e:"Thin-provisioned disks only consume actual datastore space as data is written, growing up to the configured maximum, versus thick provisioning which reserves the full size upfront."},,
+{m:"Computer Networks", q:"Which layer of the OSI model is responsible for logical addressing and routing between different networks?", o:["Data Link","Network","Transport","Session"], c:1, e:"The Network layer (Layer 3) handles logical (IP) addressing and routing of packets between different networks; routers primarily operate at this layer."},
+{m:"Computer Networks", q:"How many usable host addresses are available in a /30 subnet?", o:["2","4","6","30"], c:0, e:"A /30 subnet has 4 total addresses (2^2), of which 2 are usable for hosts (the other two are the network and broadcast addresses) -- commonly used for point-to-point links."},
+{m:"Computer Networks", q:"Which of the following is a private (non-routable on the public internet) IPv4 address range?", o:["8.8.8.0/24","172.16.0.0/12","203.0.113.0/24","198.51.100.0/24"], c:1, e:"RFC 1918 private ranges are 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16; the other options are public or documentation ranges."},
+{m:"Computer Networks", q:"What is the primary purpose of VLSM (Variable Length Subnet Masking)?", o:["To assign a fixed subnet mask to all networks regardless of size","To allow subnets of different sizes to be created from the same address block, minimizing wasted addresses","To eliminate the need for subnetting","To replace IPv4 with IPv6"], c:1, e:"VLSM allows different-sized subnets to be carved from one larger block, matching subnet size to actual host requirements per segment and reducing address waste."},
+{m:"Computer Networks", q:"Which routing protocol type does OSPF belong to?", o:["Distance-vector","Link-state","Path-vector","Hybrid-only"], c:1, e:"OSPF is a link-state protocol -- routers share topology information (link states) with all routers in the area and independently calculate the shortest path using Dijkstra's algorithm."},
+{m:"Computer Networks", q:"BGP (Border Gateway Protocol) is primarily used for:", o:["Routing within a single small LAN","Routing between different autonomous systems on the Internet","Assigning IP addresses to hosts","Resolving domain names"], c:1, e:"BGP is the exterior gateway protocol used to exchange routing information between different Autonomous Systems, making it the core routing protocol of the Internet."},
+{m:"Computer Networks", q:"What does a switch use to decide which port to forward a frame out of?", o:["IP routing table","MAC address table (CAM table) learned from source addresses","DNS records","Subnet mask"], c:1, e:"Switches build a MAC address table by learning source MAC addresses on each port, then forward frames only to the port associated with the destination MAC (unlike a hub, which floods all ports)."},
+{m:"Computer Networks", q:"What is the main purpose of the Spanning Tree Protocol (STP)?", o:["To speed up DNS resolution","To prevent Layer-2 loops and broadcast storms in networks with redundant switch links","To assign VLAN IDs automatically","To encrypt traffic between switches"], c:1, e:"STP (802.1D) detects and logically blocks redundant paths between switches to prevent loops and broadcast storms while still allowing physical redundancy for failover."},
+{m:"Computer Networks", q:"Which device is required to enable communication between two different VLANs?", o:["A Layer 2 switch alone","A Layer 3 device (router or Layer 3 switch) performing inter-VLAN routing","A hub","A repeater"], c:1, e:"VLANs are separate broadcast/Layer-2 domains; a Layer 3 device is required to route traffic between them, either via a router-on-a-stick or an L3 switch with SVIs."},
+{m:"Computer Networks", q:"What is the standards-based (non-proprietary) protocol used for link aggregation/EtherChannel negotiation?", o:["PAgP","LACP (802.3ad)","HSRP","VTP"], c:1, e:"LACP (Link Aggregation Control Protocol, IEEE 802.3ad) is the vendor-neutral standard for negotiating link aggregation; PAgP is Cisco-proprietary."},
+{m:"Computer Networks", q:"What does NAT (Network Address Translation) primarily accomplish?", o:["Encrypts traffic end-to-end","Translates private internal IP addresses to a public IP address for internet communication","Assigns hostnames to devices","Balances load across multiple servers"], c:1, e:"NAT translates addresses between private (internal) and public address spaces, conserving public IPv4 addresses and hiding internal network structure."},
+{m:"Computer Networks", q:"What is PAT (Port Address Translation), also called NAT overload?", o:["A backup protocol for DHCP","Mapping many private IP addresses to a single public IP using unique port numbers","A method of VLAN tagging","A wireless security standard"], c:1, e:"PAT/NAT overload allows many internal hosts to share one public IP address simultaneously by distinguishing sessions using unique source port numbers."},
+{m:"Computer Networks", q:"Which DNS server type holds the authoritative, definitive records for a specific domain?", o:["Recursive resolver","Root server","Authoritative name server","Caching-only server"], c:2, e:"An authoritative name server holds the actual definitive DNS records for a zone/domain; recursive resolvers query the hierarchy on behalf of clients and cache results temporarily."},
+{m:"Computer Networks", q:"In the DHCP process (DORA), what does the 'O' stand for?", o:["Origin","Offer -- the server proposes an IP lease to the client","Output","Operation"], c:1, e:"DORA = Discover (client broadcasts), Offer (server proposes a lease), Request (client requests that offer), Acknowledge (server confirms the lease)."},
+{m:"Computer Networks", q:"What is the correct CIDR notation for a subnet mask of 255.255.255.0?", o:["/16","/24","/28","/30"], c:1, e:"255.255.255.0 has 24 network bits set to 1, corresponding to /24 in CIDR notation, giving 256 total addresses (254 usable)."},
+{m:"Computer Networks", q:"Which IPv6 address type is automatically assigned to every interface and used only for communication on the local link?", o:["Global unicast","Link-local (fe80::/10)","Multicast","Anycast"], c:1, e:"Link-local addresses in the fe80::/10 range are auto-assigned to every IPv6 interface and are used only for communication within the local network segment, never routed beyond it."},
+{m:"Computer Networks", q:"Which of the following best distinguishes a trunk port from an access port on a switch?", o:["A trunk port carries traffic for multiple VLANs (tagged with 802.1Q); an access port carries a single untagged VLAN","An access port is faster than a trunk port","A trunk port can only be used between routers","Access ports cannot connect end devices"], c:0, e:"Trunk ports carry tagged traffic for multiple VLANs between switches (802.1Q tagging), while access ports connect end devices to a single, untagged VLAN."},
+{m:"Computer Networks", q:"What is the primary function of ARP (Address Resolution Protocol)?", o:["Resolving domain names to IP addresses","Resolving an IP address to the corresponding MAC address on a local network","Assigning IP addresses dynamically","Encrypting Layer-2 frames"], c:1, e:"ARP maps a known IP address to its corresponding MAC address on the local network segment so a frame can be properly addressed at Layer 2."},
+{m:"Computer Networks", q:"Which transport-layer protocol provides reliable, ordered, connection-oriented delivery?", o:["UDP","TCP","IP","ICMP"], c:1, e:"TCP establishes a connection (three-way handshake), guarantees ordered delivery, and retransmits lost segments -- unlike UDP, which is connectionless and does not guarantee delivery."},
+{m:"Computer Networks", q:"Which protocol is commonly used by network devices to report errors and diagnostic information, such as with the 'ping' utility?", o:["ICMP","SNMP","FTP","SMTP"], c:0, e:"ICMP (Internet Control Message Protocol) is used for diagnostic and error-reporting messages, including the echo request/reply that underlies the ping utility."},
+{m:"Computer Networks", q:"What is the main advantage of dynamic routing protocols over static routes?", o:["They require no router CPU resources","They automatically adapt to topology changes without manual reconfiguration","They are always more secure","They eliminate the need for IP addressing"], c:1, e:"Dynamic routing protocols (like OSPF, EIGRP, BGP) automatically detect and adapt to network topology changes, whereas static routes must be manually updated by an administrator."},
+{m:"Computer Networks", q:"Which well-known port number is used by HTTPS?", o:["21","80","443","3389"], c:2, e:"HTTPS (HTTP over TLS/SSL) uses TCP port 443 by default; port 80 is plain HTTP, 21 is FTP control, and 3389 is RDP."},
+{m:"Computer Networks", q:"A network administrator needs to segment a single physical switch into multiple isolated broadcast domains without adding new hardware. What should they configure?", o:["VLANs","STP","NAT","ARP"], c:0, e:"VLANs logically segment a single physical switch into multiple separate broadcast domains, isolating traffic between groups of ports without requiring separate physical switches."},
+{m:"Computer Networks", q:"What is the Root Bridge in Spanning Tree Protocol elected based on?", o:["Highest IP address","Lowest Bridge ID (priority + MAC address)","Number of connected ports","Physical location"], c:1, e:"STP elects the switch with the lowest Bridge ID (a combination of configurable priority and MAC address) as the Root Bridge, which becomes the reference point for the loop-free topology."},
+{m:"Computer Networks", q:"Which of the following best describes the function of a default gateway?", o:["It resolves hostnames to IPs","It is the device (usually a router) a host sends traffic to when the destination is outside its local subnet","It assigns MAC addresses","It encrypts wireless traffic"], c:1, e:"The default gateway is the router address configured on a host that it uses to forward traffic destined for networks outside its own local subnet."},
+{m:"Computer Networks", q:"Which of these correctly orders the OSI layers from Layer 1 to Layer 7?", o:["Physical, Data Link, Network, Transport, Session, Presentation, Application","Application, Presentation, Session, Transport, Network, Data Link, Physical","Data Link, Physical, Network, Session, Transport, Presentation, Application","Network, Physical, Data Link, Transport, Session, Application, Presentation"], c:0, e:"From bottom to top, the OSI layers are: Physical (1), Data Link (2), Network (3), Transport (4), Session (5), Presentation (6), Application (7)."},
+{m:"Computer Networks", q:"What is the primary function of a DHCP relay agent (IP helper)?", o:["Encrypts DHCP traffic","Forwards DHCP broadcast requests from clients across routed subnets to a remote DHCP server","Assigns static IP addresses only","Blocks unauthorized DHCP servers"], c:1, e:"Since DHCP discovery is a broadcast (which routers do not forward by default), a relay agent/IP helper unicasts the request to a DHCP server on a different subnet on the client's behalf."},
+{m:"Computer Networks", q:"Which subnet mask would you use to create exactly 4 equally sized subnets from a 192.168.1.0/24 network?", o:["255.255.255.128","255.255.255.192","255.255.255.224","255.255.255.240"], c:1, e:"Borrowing 2 bits from the host portion (/24 -> /26) creates 4 subnets of 64 addresses each; 255.255.255.192 corresponds to a /26 mask."},
+{m:"Computer Networks", q:"What key problem does Power over Ethernet (PoE) solve for devices like IP phones and wireless APs?", o:["Provides both data and electrical power over the same Ethernet cable, avoiding a separate power supply","Increases maximum cable length beyond 100m","Doubles the network throughput","Encrypts data automatically"], c:0, e:"PoE delivers electrical power alongside data over standard Ethernet cabling, removing the need for a separate power adapter/outlet at devices like APs, IP phones, and cameras."},
+{m:"Computer Networks", q:"Which of the following is an example of a Layer 2 broadcast domain boundary?", o:["A router interface / VLAN boundary","A switch's uplink trunk port","A hub","A repeater"], c:0, e:"Broadcast domains end at Layer 3 boundaries -- a router interface (or a VLAN boundary enforced by an L3 device) stops broadcast traffic from propagating further, unlike switches/hubs/repeaters which are Layer 1/2 and pass broadcasts within the same domain."},
+{m:"Computer Networks", q:"What is the primary purpose of QoS (Quality of Service) on a network?", o:["To encrypt sensitive traffic","To prioritize certain types of traffic (e.g., voice/video) over less time-sensitive traffic during congestion","To assign static IP addresses","To perform DNS caching"], c:1, e:"QoS mechanisms classify and prioritize traffic so latency-sensitive applications (like VoIP or video conferencing) get preferential treatment over less time-critical traffic during periods of congestion."},
+{m:"Computer Networks", q:"A host with IP 192.168.10.50/26 wants to know if 192.168.10.90 is on the same subnet. What is the subnet range for the first host?", o:["192.168.10.0 - 192.168.10.63","192.168.10.0 - 192.168.10.127","192.168.10.64 - 192.168.10.127","192.168.10.32 - 192.168.10.95"], c:0, e:"/26 gives blocks of 64 addresses; 192.168.10.50 falls in the 192.168.10.0-63 block, so 192.168.10.90 (in the next block, 64-127) is NOT on the same subnet."},
+{m:"Computer Networks", q:"Which technology allows multiple physical links between two switches to be treated as a single logical link for both redundancy and increased bandwidth?", o:["VLAN trunking","Link aggregation / EtherChannel","NAT","STP"], c:1, e:"Link aggregation (EtherChannel in Cisco terms) bundles multiple physical links into one logical channel, providing both increased throughput and redundancy if one physical link fails."},
+{m:"Computer Networks", q:"What is 'convergence time' in the context of dynamic routing protocols?", o:["The time taken for all routers to agree on the network topology and update routing tables after a change","The time it takes to boot a router","The maximum cable length allowed","The encryption key exchange time"], c:0, e:"Convergence time is how long it takes all routers in a network to recalculate and agree on a consistent view of routes after a topology change (e.g., a link failure)."},,
+{m:"Cisco Enterprise Networking", q:"On a Cisco Catalyst switch, which command puts an interface into access mode for a specific VLAN?", o:["switchport mode trunk","switchport access vlan <id> (after switchport mode access)","vlan database <id>","ip address vlan <id>"], c:1, e:"After setting 'switchport mode access', 'switchport access vlan <id>' assigns that specific port to carry only the specified VLAN's untagged traffic."},
+{m:"Cisco Enterprise Networking", q:"What is the default VLAN on a Cisco switch that best practice recommends NOT using for regular user data?", o:["VLAN 0","VLAN 1","VLAN 99","VLAN 4094"], c:1, e:"VLAN 1 is the default VLAN on Cisco switches and carries control-plane traffic by default; best practice moves user data to other VLANs and avoids relying on VLAN 1 for security reasons."},
+{m:"Cisco Enterprise Networking", q:"Which command configures a switchport to carry multiple VLANs tagged with 802.1Q?", o:["switchport mode access","switchport mode trunk","switchport port-security","spanning-tree portfast"], c:1, e:"'switchport mode trunk' configures a port to carry traffic for multiple VLANs, tagging frames with 802.1Q headers (except for the native VLAN, which is untagged)."},
+{m:"Cisco Enterprise Networking", q:"What is a Switch Virtual Interface (SVI) used for?", o:["A physical console port","A virtual Layer 3 interface on a switch that allows routing/inter-VLAN communication","A method of stacking switches physically","A wireless SSID configuration"], c:1, e:"An SVI (e.g., 'interface vlan 10') is a logical Layer 3 interface configured on a multilayer switch, giving that VLAN an IP gateway address and enabling inter-VLAN routing without an external router."},
+{m:"Cisco Enterprise Networking", q:"An Extended ACL on a Cisco router/switch can filter traffic based on which of the following?", o:["Source IP address only","Source and destination IP, protocol, and port number","MAC address only","VLAN ID only"], c:1, e:"Extended ACLs (numbered 100-199 or named) can match on source/destination IP, protocol (TCP/UDP/ICMP), and port numbers, offering far more granular filtering than Standard ACLs (source IP only)."},
+{m:"Cisco Enterprise Networking", q:"Where is it best practice to place a Standard ACL, given it can only filter by source IP?", o:["As close to the source as possible","As close to the destination as possible","On every router in the path regardless","On the core switch only"], c:1, e:"Because Standard ACLs match only source IP (not destination), placing them too close to the source could block traffic meant for other destinations -- best practice places them near the destination."},
+{m:"Cisco Enterprise Networking", q:"What happens to traffic that does not match any explicit rule in a Cisco ACL?", o:["It is permitted by default","It is denied by an implicit 'deny all' at the end of every ACL","It is queued indefinitely","It is sent back to the source with an error"], c:1, e:"Every Cisco ACL has an implicit 'deny all' at the end; any traffic not explicitly permitted by a preceding rule is dropped."},
+{m:"Cisco Enterprise Networking", q:"Which port security violation mode drops offending traffic and increments a counter but does NOT disable the port?", o:["Protect","Shutdown","Restrict","Err-disable"], c:2, e:"'Restrict' drops packets from unauthorized MAC addresses and logs/increments a violation counter, but keeps the port up -- unlike 'shutdown' mode which err-disables the port entirely."},
+{m:"Cisco Enterprise Networking", q:"What is the main security risk of leaving Dynamic Trunking Protocol (DTP) enabled with default settings on access ports?", o:["It can allow an attacker to negotiate a trunk link and gain access to multiple VLANs","It slows down the switch boot process","It disables port security","It has no security implications"], c:0, e:"DTP can auto-negotiate trunking; if left enabled on user-facing ports, an attacker could potentially negotiate a trunk and access traffic from multiple VLANs (VLAN hopping) -- best practice disables DTP and hardcodes port mode."},
+{m:"Cisco Enterprise Networking", q:"Which command would display the current MAC addresses learned on a Cisco switch and their associated ports?", o:["show mac address-table","show vlan brief","show ip route","show spanning-tree"], c:0, e:"'show mac address-table' lists learned MAC addresses and the switch ports/VLANs they are associated with, useful for tracing devices."},
+{m:"Cisco Enterprise Networking", q:"What does the 'native VLAN' on a trunk link refer to?", o:["The VLAN whose traffic is sent untagged across the trunk","The VLAN with the highest ID number","The management VLAN only","The VLAN used exclusively for voice traffic"], c:0, e:"The native VLAN's traffic is sent untagged over an 802.1Q trunk; all other VLANs on that trunk are tagged. Mismatched native VLANs between switches is a common misconfiguration/security issue."},
+{m:"Cisco Enterprise Networking", q:"Which Cisco Catalyst feature allows multiple physical switches to be managed and to forward traffic as a single logical switch?", o:["StackWise stacking","VTP pruning","HSRP","Port security"], c:0, e:"StackWise (and similar stacking technologies) physically and logically joins multiple Catalyst switches so they operate and are managed as one unified switch with a single control plane."},
+{m:"Cisco Enterprise Networking", q:"What is the purpose of network segmentation using VLANs and ACLs together?", o:["To increase broadcast traffic","To reduce broadcast domains and limit lateral movement of threats between segments","To eliminate the need for a firewall entirely","To simplify cabling only"], c:1, e:"Combining VLAN segmentation with ACL-based filtering between segments reduces the size of broadcast domains and limits how far an attacker or malware can move laterally if one segment is compromised."},
+{m:"Cisco Enterprise Networking", q:"Which command shows whether spanning tree has placed any port into a blocking state?", o:["show spanning-tree","show interfaces trunk","show vlan brief","show running-config only"], c:0, e:"'show spanning-tree' displays STP status per VLAN/interface, including root bridge information and whether ports are in forwarding, blocking, listening, or learning states."},
+{m:"Cisco Enterprise Networking", q:"On Catalyst 9200/9300 series switches, which operating system do they run?", o:["Classic IOS only, no longer supported","IOS-XE","IOS-XR (service provider OS)","NX-OS"], c:1, e:"Cisco's Catalyst 9200/9300 series run IOS-XE, the modern, more modular successor to classic IOS used across current-generation enterprise switching platforms."},
+{m:"Cisco Enterprise Networking", q:"A user complains their PC cannot reach the internet after being plugged into a new access port. 'show interfaces trunk' does not list this port. What is the most likely cause?", o:["The port is correctly configured as an access port, so it should not appear in trunk output -- check VLAN assignment and cabling instead","The switch is broken","VLANs are disabled globally","STP is not running"], c:0, e:"Access ports by design do not appear in trunk status output since they carry only one VLAN untagged; troubleshooting should instead verify the VLAN assignment, cable, and upstream trunk carrying that VLAN."},
+{m:"Cisco Enterprise Networking", q:"What is the function of VTP (VLAN Trunking Protocol) in a Cisco environment?", o:["Encrypts VLAN traffic","Propagates VLAN configuration information across multiple switches in a domain to keep them synchronized","Assigns IP addresses to VLAN interfaces","Performs Layer 3 routing"], c:1, e:"VTP allows a Cisco switch acting as a VTP server to propagate VLAN database changes to other switches in the same VTP domain, avoiding manual VLAN configuration on every switch (though it must be used carefully due to its ability to also delete VLANs domain-wide)."},
+{m:"Cisco Enterprise Networking", q:"Which port security configuration limits a port to learning only one specific MAC address and shutting it down on any violation?", o:["switchport port-security maximum 1 with violation shutdown","switchport mode trunk","spanning-tree portfast trunk","ip access-group in"], c:0, e:"Setting the maximum allowed MAC addresses to 1 combined with the 'shutdown' violation action ensures the port only accepts traffic from a single learned MAC address and disables itself if another is seen."},
+{m:"Cisco Enterprise Networking", q:"What does the term 'access layer' refer to in Cisco's traditional three-tier network hierarchy?", o:["The core, high-speed backbone layer","The layer where end-user devices physically connect to the network","The internet-facing edge router only","The wireless controller layer exclusively"], c:1, e:"In the classic Core-Distribution-Access model, the Access layer is where end-user devices (PCs, phones, APs) physically connect, typically via Catalyst access switches."},
+{m:"Cisco Enterprise Networking", q:"Which command-line output would confirm which VLANs are currently allowed across a specific trunk link?", o:["show vlan brief","show interfaces trunk","show mac address-table","show ip interface brief"], c:1, e:"'show interfaces trunk' displays trunk-mode ports along with their native VLAN and the list of VLANs allowed/active across that trunk."},
+{m:"Cisco Enterprise Networking", q:"Why is disabling unused switch ports (or placing them in an unused VLAN) considered a security best practice?", o:["It saves electricity only","It prevents unauthorized devices from being plugged in and gaining network access","It increases switch speed","It is required for STP to function"], c:1, e:"Leaving unused ports active and on a production VLAN gives an attacker an easy way to plug in and gain network access; disabling unused ports or isolating them in an unused VLAN closes this gap."},
+{m:"Cisco Enterprise Networking", q:"Which Cisco redundancy protocol allows two or more routers to share a virtual IP address so hosts always have a working default gateway even if one router fails?", o:["HSRP (Hot Standby Router Protocol)","STP","VTP","LACP"], c:0, e:"HSRP (and its standards-based equivalent VRRP) lets multiple routers share a virtual gateway IP, with one acting active and another standby, providing default-gateway redundancy for hosts."},
+{m:"Cisco Enterprise Networking", q:"A Cisco switch port configured with 'switchport mode dynamic auto' on both ends of a link will typically result in what?", o:["A trunk link, since both ends passively agree to trunk if asked","No link forming at all","An access link, since neither side actively initiates trunk negotiation","A port-security violation"], c:2, e:"'Dynamic auto' ports only form a trunk if the other side actively initiates ('dynamic desirable' or 'trunk'); if both ends are passive ('auto'), the link defaults to access mode."},
+{m:"Cisco Enterprise Networking", q:"What is the purpose of BPDU Guard on an access port with PortFast enabled?", o:["Speeds up VLAN creation","Disables the port if it receives a Spanning Tree BPDU, protecting against accidental loops from a rogue switch/hub","Encrypts spanning tree traffic","Increases port bandwidth"], c:1, e:"BPDU Guard protects PortFast-enabled access ports (which skip STP listening/learning states) by immediately disabling the port if a BPDU is received, preventing loops caused by an unauthorized switch being plugged in."},,
+{m:"Wireless Network Administration", q:"Which non-overlapping channels are commonly recommended for 2.4GHz Wi-Fi deployments in most regions?", o:["1, 6, 11","1, 2, 3","2, 7, 12","5, 10, 15"], c:0, e:"In the 2.4GHz band, channels 1, 6, and 11 are spaced far enough apart to avoid overlapping, making them the standard choice to minimize co-channel interference."},
+{m:"Wireless Network Administration", q:"Compared to 2.4GHz, the 5GHz Wi-Fi band generally offers:", o:["Longer range but lower throughput","Shorter range, more available channels, and typically less interference","No support for modern Wi-Fi standards","Only half-duplex communication"], c:1, e:"5GHz has shorter range/wall penetration than 2.4GHz but offers more non-overlapping channels and generally less interference, translating to higher achievable throughput in dense environments."},
+{m:"Wireless Network Administration", q:"What does BSSID identify in a wireless network?", o:["The network name broadcast to users","The MAC address of a specific access point's radio","The encryption key","The DHCP scope"], c:1, e:"The BSSID is the MAC address of a specific AP's radio interface, uniquely identifying that individual access point, whereas the SSID is the human-readable network name that can be shared across many APs."},
+{m:"Wireless Network Administration", q:"Which wireless security standard is currently considered the strongest, using the SAE handshake to resist offline dictionary attacks?", o:["WEP","WPA","WPA2","WPA3"], c:3, e:"WPA3 introduces Simultaneous Authentication of Equals (SAE), which replaces the older 4-way handshake and is much more resistant to offline password-guessing attacks than WPA2's PSK method."},
+{m:"Wireless Network Administration", q:"What is the key architectural difference between an autonomous AP and a lightweight AP (LWAP)?", o:["An autonomous AP is centrally managed by a WLC; a lightweight AP is configured individually","A lightweight AP is centrally managed by a Wireless LAN Controller (WLC); an autonomous AP is configured and managed individually","There is no difference","Lightweight APs cannot broadcast an SSID"], c:1, e:"Lightweight APs offload their management/control plane to a central Wireless LAN Controller (via CAPWAP), while autonomous APs are each configured and managed independently."},
+{m:"Wireless Network Administration", q:"What does CAPWAP stand for and what is it used for in Cisco wireless architecture?", o:["Control And Provisioning of Wireless Access Points -- the tunneling protocol between LWAPs and the WLC","Cisco Access Point Wireless Authentication Protocol","Client Access Point Wide-Area Protocol","Certified Access Point WAN Protocol"], c:0, e:"CAPWAP is the standardized tunneling protocol used between lightweight APs and their Wireless LAN Controller for control and data traffic."},
+{m:"Wireless Network Administration", q:"What is 'roaming' in a Wi-Fi network context?", o:["A client moving from one AP to another under the same SSID/ESSID without losing connectivity","Disabling the wireless radio to save power","Broadcasting multiple SSIDs from one AP","Encrypting traffic between two APs"], c:0, e:"Roaming describes a client device moving its association from one AP to a nearby AP of the same wireless network as it physically moves, ideally without a noticeable interruption."},
+{m:"Wireless Network Administration", q:"Which 802.11 amendment/standard set is specifically designed to speed up and improve the reliability of client roaming between APs?", o:["802.11ac","802.11r (fast BSS transition)","802.11n","802.11a"], c:1, e:"802.11r (Fast BSS Transition) reduces the time needed to re-authenticate when roaming between APs, important for latency-sensitive applications like VoIP on Wi-Fi."},
+{m:"Wireless Network Administration", q:"What does a wireless site survey primarily help determine before deployment?", o:["Which vendor's firmware to buy","Optimal AP placement, expected coverage, and potential sources of interference","The company's IP addressing scheme","Firewall rule sets"], c:1, e:"A site survey (predictive or on-site) analyzes the physical environment to plan AP placement for adequate coverage, capacity, and minimal interference before or after installation."},
+{m:"Wireless Network Administration", q:"Which mode of WPA2/WPA3 uses a centralized RADIUS server for per-user authentication, suited to enterprise/institutional deployments?", o:["Personal / PSK mode","Enterprise / 802.1X mode","Open mode","WEP mode"], c:1, e:"Enterprise mode (802.1X) authenticates each user individually against a RADIUS server, offering per-user credentials and easy revocation, unlike Personal/PSK mode's single shared passphrase."},
+{m:"Wireless Network Administration", q:"What is the primary weakness that makes WEP unsuitable for use today?", o:["It is too slow for modern devices","Its encryption (RC4 with weak IV handling) can be cracked quickly with widely available tools","It only supports 2.4GHz","It requires a RADIUS server"], c:1, e:"WEP's flawed use of RC4 encryption and short initialization vectors makes it crackable within minutes using freely available tools, so it is considered obsolete and insecure."},
+{m:"Wireless Network Administration", q:"Which of the following is a common cause of poor Wi-Fi performance that a site survey/RF analysis would help identify?", o:["Co-channel interference from overlapping APs on the same channel","Correct AP channel planning","Sufficient AP density","Using WPA3 encryption"], c:0, e:"Co-channel interference, where multiple APs use the same or overlapping channels in range of each other, is a leading cause of degraded Wi-Fi throughput and should be identified and corrected through channel planning."},
+{m:"Wireless Network Administration", q:"What is the function of a Wireless LAN Controller (WLC) in an enterprise Cisco deployment?", o:["It replaces the need for any access points","It centrally manages configuration, RF settings, security policy, and roaming coordination for multiple lightweight APs", "It only functions as a DHCP server","It performs Layer 1 cabling functions"], c:1, e:"A WLC centralizes management for all connected lightweight APs -- RF power/channel assignment, security policies, firmware, and roaming coordination -- simplifying large-scale wireless deployments."},
+{m:"Wireless Network Administration", q:"What does RSSI measure in a wireless troubleshooting context?", o:["Received Signal Strength Indicator -- the strength of the wireless signal at the receiver","Router Security Status Index","Radio Spectrum Sharing Interval","Remote Server Session Identifier"], c:0, e:"RSSI is a relative measurement of the power level a client or AP receives from a wireless signal, commonly used to assess coverage quality during troubleshooting."},
+{m:"Wireless Network Administration", q:"An ESSID differs from a single AP's SSID broadcast in that:", o:["ESSID refers to the same SSID name broadcast consistently across multiple APs to support seamless roaming","ESSID is a type of encryption","ESSID only applies to 5GHz networks","ESSID is unrelated to SSID"], c:0, e:"When multiple APs broadcast the same SSID to form one logical wireless network for roaming purposes, that shared identity across the AP group is referred to as the ESSID."},
+{m:"Wireless Network Administration", q:"Which Wi-Fi standard introduced OFDMA to improve efficiency in high-density environments, marketed as Wi-Fi 6?", o:["802.11ac","802.11ax","802.11g","802.11b"], c:1, e:"802.11ax (Wi-Fi 6/6E) introduced OFDMA and other efficiency improvements specifically targeted at dense, high-client-count environments like campuses and stadiums."},
+{m:"Wireless Network Administration", q:"What is a typical first troubleshooting step for a user reporting an intermittent Wi-Fi connection in a specific area of a building?", o:["Immediately replace the entire wireless controller","Check signal strength/channel utilization/interference around that location and AP placement/load in that zone","Reformat the user's laptop","Change the SSID name"], c:1, e:"Localized intermittent issues are usually tied to coverage, interference, or AP overload in that specific area, so checking RF conditions and AP load there is the logical first troubleshooting step."},
+{m:"Wireless Network Administration", q:"Why might an organization deploy multiple SSIDs from the same set of APs?", o:["To separate traffic for different purposes (e.g., staff, guest, IoT) with different security policies/VLANs","It is required by the 802.11 standard","To increase the physical range of the AP","To disable roaming"], c:0, e:"Multiple SSIDs (each mapped to a different VLAN and security policy) let organizations segregate staff, guest, and IoT traffic on the same physical AP infrastructure."},
+{m:"Wireless Network Administration", q:"Which frequency band characteristic explains why 2.4GHz Wi-Fi can pass through walls more effectively than 5GHz?", o:["Lower frequency signals generally penetrate solid objects better than higher frequency signals","2.4GHz uses more power by regulation","5GHz signals travel through walls but not air","There is no difference between the bands"], c:0, e:"Lower-frequency 2.4GHz signals generally penetrate walls and obstacles better than higher-frequency 5GHz signals, which is why 2.4GHz has better range/coverage indoors despite lower throughput ceilings."},,
+{m:"Network Security & Firewall Administration", q:"What do the three elements of the CIA triad stand for in information security?", o:["Confidentiality, Integrity, Availability","Control, Isolation, Authentication","Certification, Inspection, Auditing","Configuration, Installation, Assessment"], c:0, e:"The CIA triad -- Confidentiality, Integrity, Availability -- represents the three foundational goals that security controls aim to protect."},
+{m:"Network Security & Firewall Administration", q:"What is the fundamental difference between an IDS and an IPS?", o:["An IDS only detects and alerts (passive); an IPS detects and actively blocks traffic inline","They are identical technologies with different names","An IDS is hardware-only; an IPS is software-only","An IPS cannot generate alerts"], c:0, e:"An IDS (Intrusion Detection System) monitors traffic and generates alerts without blocking it (typically out-of-band), while an IPS (Intrusion Prevention System) sits inline in the traffic path and can actively block malicious traffic in real time."},
+{m:"Network Security & Firewall Administration", q:"On a firewall, what does Source NAT (SNAT) typically accomplish?", o:["Translates an internal private source address to a public address for outbound internet traffic","Publishes an internal server to the internet","Blocks all outbound traffic","Encrypts DNS queries"], c:0, e:"SNAT rewrites the source address of outbound traffic (usually from a private internal IP to a public IP), commonly used to let internal users reach the internet."},
+{m:"Network Security & Firewall Administration", q:"What is Destination NAT (DNAT) typically used for?", o:["Hiding internal IP addresses from users","Publishing/exposing an internal server (e.g., a web server) to external users via a public IP/port","Encrypting VPN tunnels","Assigning DHCP leases"], c:1, e:"DNAT rewrites the destination address of inbound traffic, commonly used to forward external requests to an internal server -- e.g., mapping a public IP:443 to an internal web server's private IP."},
+{m:"Network Security & Firewall Administration", q:"Which VPN type is best suited for a permanent, always-on connection between two office locations (site-to-site)?", o:["SSL VPN in portal mode","IPSec VPN","RDP","Telnet"], c:1, e:"IPSec VPN operates at the network layer and is the standard choice for permanent site-to-site connections between two networks/offices, using IKE for key exchange and ESP/AH for protection."},
+{m:"Network Security & Firewall Administration", q:"Why is SSL VPN often preferred for individual remote-access users connecting from varied/unmanaged networks?", o:["It requires a dedicated leased line","It operates over standard HTTPS (TCP 443), which easily traverses most firewalls and NAT devices","It cannot be used with a web browser","It only works over IPv6"], c:1, e:"SSL VPN typically uses TCP port 443 (standard HTTPS), which is rarely blocked by firewalls or NAT devices, making it convenient for remote users connecting from various untrusted networks."},
+{m:"Network Security & Firewall Administration", q:"In firewall policy evaluation, how are rules typically processed?", o:["Bottom-up, first match wins","Top-down, first match wins, with an implicit deny at the end","Randomly, whichever rule loads fastest","All rules are evaluated and the most restrictive one always wins regardless of order"], c:1, e:"Like ACLs, firewall security policies are generally evaluated top-down; the first matching rule is applied, and any traffic not matched falls to an implicit deny at the end."},
+{m:"Network Security & Firewall Administration", q:"What does the AAA framework in network security stand for?", o:["Authentication, Authorization, Accounting","Access, Audit, Alerting","Application, Assessment, Assurance","Authentication, Audit, Availability"], c:0, e:"AAA = Authentication (verifying identity), Authorization (what the authenticated entity is allowed to do), and Accounting (logging what was done) -- commonly implemented via RADIUS or TACACS+."},
+{m:"Network Security & Firewall Administration", q:"Which protocol is commonly used by network devices for centralized AAA services and is TCP-based, offering separate authentication/authorization phases (favored by Cisco for device administration)?", o:["RADIUS","TACACS+","SNMP","Syslog"], c:1, e:"TACACS+ is TCP-based and separates authentication, authorization, and accounting, making it well suited for granular device-administration AAA; RADIUS (UDP-based) is more commonly used for network access authentication."},
+{m:"Network Security & Firewall Administration", q:"What is 'defense in depth' as a security strategy?", o:["Relying on a single, very strong perimeter firewall","Using multiple layered security controls so that if one fails, others still provide protection","Encrypting only the most sensitive files","Disabling all remote access"], c:1, e:"Defense in depth layers multiple independent security controls (perimeter firewall, IPS, endpoint protection, access control, monitoring) so that the failure of any single control does not fully compromise the system."},
+{m:"Network Security & Firewall Administration", q:"What is the primary function of web filtering on a firewall like FortiGate?", o:["Encrypting web traffic","Allowing/blocking access to websites based on category, URL, or reputation","Load-balancing web servers","Assigning IP addresses to web servers"], c:1, e:"Web filtering inspects and allows or blocks access to websites based on defined categories (e.g., gambling, social media), specific URLs, or reputation databases."},
+{m:"Network Security & Firewall Administration", q:"How does application control differ from traditional port-based firewall filtering?", o:["It identifies and controls traffic based on the actual application/protocol signature, regardless of the port used","It only works on port 80","It cannot block any traffic","It is identical to standard port filtering"], c:0, e:"Application control inspects traffic to identify the actual application in use (e.g., a specific messaging or file-sharing app) even if it is tunneled over a common port like 443, allowing more precise policy enforcement than simple port-based rules."},
+{m:"Network Security & Firewall Administration", q:"What is the generally accepted first phase in a standard incident response lifecycle?", o:["Eradication","Preparation","Recovery","Containment"], c:1, e:"The typical incident response cycle is Preparation -> Identification -> Containment -> Eradication -> Recovery -> Lessons Learned; Preparation (policies, tools, training) happens before any incident occurs."},
+{m:"Network Security & Firewall Administration", q:"During incident response, what is the primary goal of the 'containment' phase?", o:["Permanently deleting all affected systems","Limiting the spread/impact of the incident while preserving evidence, before full eradication","Restoring from the oldest available backup immediately","Informing the media"], c:1, e:"Containment aims to stop an incident from spreading further (e.g., isolating affected systems) while preserving evidence for analysis, ahead of full eradication and recovery."},
+{m:"Network Security & Firewall Administration", q:"Which of the following best describes IPSec's ESP (Encapsulating Security Payload) component?", o:["Provides confidentiality (encryption) and optionally integrity for IPSec traffic","Only provides integrity, never encryption","Is used exclusively for key exchange","Is a wireless security protocol"], c:0, e:"ESP provides encryption (confidentiality) and can also provide integrity/authentication for the payload in an IPSec tunnel, distinguishing it from AH, which provides integrity/authentication only, without encryption."},
+{m:"Network Security & Firewall Administration", q:"What is the main purpose of centralized log management/SIEM-style tools in a security operation?", o:["To increase storage costs unnecessarily","To correlate events across multiple devices for faster detection and investigation of incidents","To replace firewalls entirely","To automatically patch software"], c:1, e:"Centralizing and correlating logs from firewalls, servers, and other devices allows security teams to detect patterns and investigate incidents far more effectively than checking each device's logs in isolation."},
+{m:"Network Security & Firewall Administration", q:"Which term describes a firewall security policy that is 'stateful'?", o:["It tracks the state of active connections and automatically allows return traffic for an already-permitted session","It has no memory of past connections","It only filters based on static IP addresses","It requires a certificate for every packet"], c:0, e:"A stateful firewall tracks the state of active sessions, automatically permitting legitimate return traffic for connections that were already allowed outbound, without needing a separate explicit rule."},
+{m:"Network Security & Firewall Administration", q:"What security risk does 'port scanning' by an attacker typically aim to identify?", o:["Open/listening ports and services that could be potential attack entry points","The physical location of a server","The organization's DNS records only","Wi-Fi passwords"], c:0, e:"Port scanning probes a target to discover which ports/services are open and listening, information an attacker can use to identify potential vulnerabilities or entry points."},
+{m:"Network Security & Firewall Administration", q:"Which principle states that users/systems should be granted only the minimum access necessary to perform their function?", o:["Principle of least privilege","Defense in depth","Zero trust exclusively","Segregation of duties only"], c:0, e:"The principle of least privilege limits each user or system to only the access rights strictly necessary for their role, reducing the potential impact if an account is compromised."},
+{m:"Network Security & Firewall Administration", q:"What does a Fortinet FortiGate's security policy typically match on to decide how to treat traffic?", o:["Only the time of day","Source/destination interface and address, service/port, and defined action (allow/deny) plus optional inspection profiles","Only the MAC address","Only the hostname of the destination"], c:1, e:"A FortiGate security policy matches on source/destination zones and addresses, the service (port/protocol), and applies an action along with optional security profiles (AV, IPS, web filtering)."},
+{m:"Network Security & Firewall Administration", q:"Which of the following is an example of multi-factor authentication (MFA)?", o:["Using only a strong password","A password plus a one-time code from an authenticator app","Using the same password on multiple sites","A username with no password"], c:1, e:"MFA combines two or more independent factors -- something you know (password), something you have (a token/authenticator app code), or something you are (biometric) -- for stronger authentication than a password alone."},
+{m:"Network Security & Firewall Administration", q:"What is the primary function of a DMZ (demilitarized zone) in network security design?", o:["To host internal-only file servers with no external exposure","To host public-facing services (e.g., web/mail servers) in a segregated network zone, isolated from the internal trusted network","To disable all firewall rules","To provide wireless coverage only"], c:1, e:"A DMZ is a separate network segment placed between the internal trusted network and the untrusted internet, hosting public-facing services so that if compromised, the internal network remains isolated."},
+{m:"Network Security & Firewall Administration", q:"Which best describes a 'zero-day' vulnerability?", o:["A vulnerability that has been patched for zero days, meaning it is very old","A previously unknown vulnerability with no available patch at the time it is discovered/exploited","A vulnerability only affecting day-zero installations","A firewall configuration error"], c:1, e:"A zero-day vulnerability is one that is unknown to the vendor (and thus unpatched) at the time it is discovered or actively exploited, giving defenders zero days of advance warning."},,
+{m:"Cloud Computing (AWS)", q:"Which cloud service model provides raw virtualized computing infrastructure that the customer configures and manages (OS upward)?", o:["SaaS","PaaS","IaaS","FaaS only"], c:2, e:"IaaS (Infrastructure as a Service, e.g., AWS EC2) provides virtualized compute/storage/network resources, leaving the customer responsible for the OS, middleware, and applications running on top."},
+{m:"Cloud Computing (AWS)", q:"Under the AWS Shared Responsibility Model, who is responsible for patching the guest operating system on an EC2 instance?", o:["AWS is fully responsible","The customer is responsible ('security in the cloud')","Neither party is responsible","A third-party auditor"], c:1, e:"AWS secures the underlying infrastructure ('security of the cloud'), but the customer is responsible for guest OS patching, application security, and data configuration on services like EC2 ('security in the cloud')."},
+{m:"Cloud Computing (AWS)", q:"What is the difference between an AWS Region and an Availability Zone (AZ)?", o:["A Region is a single data center; an AZ spans multiple countries","A Region is a broad geographic area containing multiple isolated AZs, each with independent power/networking","They are the same thing","An AZ contains multiple Regions"], c:1, e:"A Region is a geographic area (e.g., ap-south-1) made up of multiple, physically separate Availability Zones, each with its own independent power and networking, allowing fault-tolerant architectures within a Region."},
+{m:"Cloud Computing (AWS)", q:"What type of storage does Amazon S3 provide?", o:["Block storage","Object storage","File storage exclusively via SMB","Tape storage"], c:1, e:"S3 (Simple Storage Service) is an object storage service where data is stored as objects within buckets, distinct from block storage (like EBS) used for EC2 instance volumes."},
+{m:"Cloud Computing (AWS)", q:"Which S3 storage class is designed for long-term archival with the lowest storage cost but slower retrieval times?", o:["S3 Standard","S3 Intelligent-Tiering","S3 Glacier","S3 One Zone-IA"], c:2, e:"S3 Glacier (and Glacier Deep Archive) are designed for rarely accessed, long-term archival data, trading much lower storage cost for slower retrieval times compared to S3 Standard."},
+{m:"Cloud Computing (AWS)", q:"What is the main purpose of Amazon VPC?", o:["To provide a logically isolated virtual network within AWS where resources like EC2 instances are launched","To manage billing across multiple AWS accounts","To provide object storage","To manage DNS globally only"], c:0, e:"A VPC (Virtual Private Cloud) is a customer's own logically isolated network within AWS, including subnets, route tables, and gateways, within which resources like EC2 instances are deployed."},
+{m:"Cloud Computing (AWS)", q:"What does a NAT Gateway in a VPC allow instances in a private subnet to do?", o:["Accept unsolicited inbound connections from the internet","Initiate outbound internet connections while remaining unreachable directly from the internet","Replace the Internet Gateway entirely for public subnets","Act as a DNS server"], c:1, e:"A NAT Gateway allows instances in a private subnet to initiate outbound traffic to the internet (e.g., for updates) while preventing unsolicited inbound connections from reaching them directly."},
+{m:"Cloud Computing (AWS)", q:"What is the primary function of AWS IAM?", o:["Load balancing traffic","Managing users, groups, roles, and permissions/policies for AWS resource access","Encrypting S3 buckets automatically","Monitoring EC2 CPU usage"], c:1, e:"IAM (Identity and Access Management) controls who (users, groups, roles) can access which AWS resources and what actions they are permitted to perform, following the principle of least privilege."},
+{m:"Cloud Computing (AWS)", q:"What is a key difference between an IAM Role and an IAM User?", o:["A Role provides temporary credentials that can be assumed by trusted entities; a User has long-term credentials tied to a specific identity","They are identical concepts","A Role cannot be assigned permissions","A User can only be assigned to EC2 instances"], c:0, e:"IAM Roles provide temporary, assumable credentials (commonly used by EC2 instances, Lambda functions, or federated users), whereas IAM Users have persistent long-term credentials tied to a specific named identity."},
+{m:"Cloud Computing (AWS)", q:"What is the main difference between a Security Group and a Network ACL in a VPC?", o:["A Security Group is stateful and instance-level (allow rules only); a Network ACL is stateless and subnet-level (allow and deny rules)","They are functionally identical","Network ACLs cannot deny traffic","Security Groups operate at the subnet level only"], c:0, e:"Security Groups act at the instance/ENI level, are stateful (automatically allow return traffic), and support only allow rules. Network ACLs act at the subnet level, are stateless, and support both allow and deny rules."},
+{m:"Cloud Computing (AWS)", q:"What does an Elastic Load Balancer (ELB) primarily do?", o:["Distributes incoming traffic across multiple targets (e.g., EC2 instances) across one or more AZs","Stores static website files","Manages DNS zone records exclusively","Provides IAM policy enforcement"], c:0, e:"An ELB automatically distributes incoming application traffic across multiple registered targets (like EC2 instances), often spanning multiple Availability Zones, improving availability and fault tolerance."},
+{m:"Cloud Computing (AWS)", q:"What is Auto Scaling used for in AWS?", o:["Automatically adjusting the number of EC2 instances based on demand/load to maintain performance and control cost","Automatically scaling IAM permissions","Manually resizing S3 buckets","Encrypting VPC traffic automatically"], c:0, e:"Auto Scaling automatically adds or removes EC2 instances in a group based on defined metrics/policies (e.g., CPU utilization), matching capacity to actual demand."},
+{m:"Cloud Computing (AWS)", q:"Which AWS service provides a dedicated, private network connection between an on-premises data center and AWS (as opposed to a VPN over the public internet)?", o:["AWS Direct Connect","Amazon Route 53","Amazon CloudFront","AWS Site-to-Site VPN"], c:0, e:"AWS Direct Connect establishes a dedicated private network link from on-premises infrastructure to AWS, offering more consistent bandwidth/latency than a standard internet-based VPN."},
+{m:"Cloud Computing (AWS)", q:"What is the purpose of an EBS (Elastic Block Store) snapshot?", o:["A point-in-time backup of an EBS volume's data, stored in S3, usable to create new volumes","A network configuration file","A load balancer health check","An IAM policy template"], c:0, e:"EBS snapshots capture the point-in-time state of an EBS volume (incrementally, stored in S3 under the hood) and can be used to restore or create new volumes for backup/DR purposes."},
+{m:"Cloud Computing (AWS)", q:"In a hybrid cloud model, what does 'hybrid' specifically refer to?", o:["Using only one cloud provider","Combining on-premises infrastructure with public cloud resources, often integrated via VPN or dedicated connections","Using two different public cloud providers only","Running everything strictly on-premises"], c:1, e:"A hybrid cloud model integrates an organization's existing on-premises data center with public cloud services, typically connected via VPN or a dedicated link like Direct Connect."},
+{m:"Cloud Computing (AWS)", q:"Which AWS pricing/consumption characteristic best reflects the concept of 'elasticity' in cloud computing?", o:["Paying a fixed price regardless of usage","Resources can be scaled up or down automatically to match demand, and you pay for what you use","A one-time perpetual license fee","Mandatory long-term hardware contracts"], c:1, e:"Elasticity refers to the cloud's ability to automatically scale resources up or down to match actual demand, with billing generally tied to consumption rather than fixed capacity purchased upfront."},
+{m:"Cloud Computing (AWS)", q:"What is an AMI (Amazon Machine Image) used for?", o:["A template containing the OS, application server, and applications used to launch EC2 instances","A network monitoring dashboard","A billing report format","An IAM group type"], c:0, e:"An AMI is a template that includes the OS and pre-configured software/settings from which one or more EC2 instances are launched, ensuring consistent, repeatable deployments."},
+{m:"Cloud Computing (AWS)", q:"Why would an organization design a multi-region AWS architecture rather than just multi-AZ?", o:["Multi-AZ already fully protects against a Region-wide outage, making multi-region unnecessary","To provide disaster recovery against an entire Region failure and/or reduce latency for geographically distant users","Multi-region is required by AWS for all deployments","AZs and Regions are the same thing"], c:1, e:"Multi-AZ protects against a single data-center-level failure within one Region, but a multi-region design is needed to protect against a rare Region-wide event, and it can also reduce latency by serving users from a nearer Region."},
+{m:"Cloud Computing (AWS)", q:"What does the SaaS model mean for the end customer, using an example like a web-based email service?", o:["The customer manages the underlying servers themselves","The customer simply uses the finished, fully managed application without managing any underlying infrastructure","The customer must install and patch the application manually","SaaS requires the customer to manage the OS layer"], c:1, e:"SaaS (Software as a Service) delivers a complete, ready-to-use application to end users, with the provider handling all underlying infrastructure, platform, and application maintenance."},
+{m:"Cloud Computing (AWS)", q:"Which AWS feature would you use to route users to the nearest/fastest Region or to failover automatically to a healthy endpoint based on DNS?", o:["Amazon Route 53","AWS IAM","Amazon S3","AWS Direct Connect"], c:0, e:"Route 53 is AWS's DNS service, supporting routing policies like latency-based routing and health-check-based failover to direct users to the optimal or healthy endpoint."},,
+{m:"Data Center Operations", q:"In the Uptime Institute Tier classification, which tier represents the highest level of redundancy and fault tolerance?", o:["Tier I","Tier II","Tier III","Tier IV"], c:3, e:"Tier IV represents the highest classification, offering fully fault-tolerant infrastructure with multiple independent, physically isolated redundant capacity paths."},
+{m:"Data Center Operations", q:"What does 'N+1' redundancy mean for a data center's power or cooling systems?", o:["No redundancy at all","Exactly the number of components needed, plus one additional spare component for failover","Two completely independent, fully duplicated systems","Half the required capacity"], c:1, e:"N+1 redundancy provides the minimum required components (N) plus one extra spare unit, so a single component failure does not cause an outage."},
+{m:"Data Center Operations", q:"What is the purpose of hot-aisle/cold-aisle containment in a data center layout?", o:["To separate power circuits","To improve cooling efficiency by preventing hot exhaust air from mixing with cold intake air","To reduce cabling length","To separate different VLANs physically"], c:1, e:"Hot-aisle/cold-aisle containment arranges racks so cold air intake faces one aisle and hot exhaust faces another, preventing mixing and significantly improving cooling efficiency."},
+{m:"Data Center Operations", q:"What is the role of a UPS (Uninterruptible Power Supply) in a data center?", o:["Provides long-term power for days during an outage","Provides immediate, short-term battery power to bridge the gap until backup generators start","Cools server racks","Distributes network traffic"], c:1, e:"A UPS supplies immediate battery backup power to keep systems running during the brief gap between a utility power failure and backup generators coming online, not for extended outages."},
+{m:"Data Center Operations", q:"What does RTO (Recovery Time Objective) measure in disaster recovery planning?", o:["The maximum acceptable amount of data loss","The maximum acceptable time to restore a system/service after a disruption","The total cost of a DR solution","The physical distance to a DR site"], c:1, e:"RTO defines how quickly a system or service must be restored after a disruption to avoid unacceptable business impact, whereas RPO addresses acceptable data loss."},
+{m:"Data Center Operations", q:"Which backup type only captures changes made since the last full backup, offering a middle ground between full and incremental backups?", o:["Full backup","Incremental backup","Differential backup","Snapshot backup"], c:2, e:"A differential backup captures all changes since the last full backup (unlike incremental, which only captures changes since the last backup of any type), making restores faster than incremental chains but backups larger over time."},
+{m:"Data Center Operations", q:"Which DR site type is fully equipped and kept continuously synchronized, allowing near-immediate failover, at the highest cost?", o:["Cold site","Warm site","Hot site","Cloud site only"], c:2, e:"A hot site is a fully operational duplicate environment kept in near real-time sync with production, enabling rapid failover, but it is the most expensive DR option to maintain."},
+{m:"Data Center Operations", q:"What is the main purpose of DCIM (Data Center Infrastructure Management) tools?", o:["Writing application code","Monitoring and managing power, cooling, and physical asset utilization within the data center holistically","Managing DNS records only","Performing user account provisioning"], c:1, e:"DCIM platforms integrate monitoring of power, cooling, space, and asset utilization across the data center to support capacity planning and operational efficiency."},
+{m:"Data Center Operations", q:"Why is capacity planning important in ongoing data center operations?", o:["It has no real operational impact","It helps forecast future power, cooling, rack space, and compute needs to avoid unplanned shortages as demand grows","It only concerns the finance department","It replaces the need for monitoring tools"], c:1, e:"Capacity planning uses utilization trends to forecast when a data center will run out of power, cooling, space, or compute capacity, allowing proactive expansion before problems occur."},
+{m:"Data Center Operations", q:"Which physical security measure specifically prevents 'tailgating' (an unauthorized person following an authorized person through a secure door)?", o:["Firewall rules","Mantraps (interlocking double-door systems)","VLAN segmentation","RAID 5"], c:1, e:"Mantraps are physical access control systems with two interlocking doors that only allow one verified person through at a time, specifically designed to prevent tailgating into secure areas like server rooms."},
+{m:"Data Center Operations", q:"What does 2N redundancy mean, compared to N+1?", o:["2N provides a fully duplicated, independent second system, offering higher availability than N+1's single spare component","2N is less redundant than N+1","2N means double the cost with no redundancy benefit","They are identical"], c:0, e:"2N redundancy means the entire system is duplicated end-to-end (two fully independent paths), providing higher availability than N+1, which only adds a single spare component to the minimum requirement."},
+{m:"Data Center Operations", q:"Which storage architecture provides block-level storage typically accessed over Fibre Channel or iSCSI, commonly used for high-performance data center workloads?", o:["NAS","SAN","DAS","Cloud storage exclusively"], c:1, e:"A SAN (Storage Area Network) provides block-level storage typically over Fibre Channel or iSCSI, offering high performance suited to databases and virtualization workloads, unlike NAS which is file-level."},
+{m:"Data Center Operations", q:"What is the primary purpose of business continuity planning (BCP) as distinct from disaster recovery (DR)?", o:["BCP focuses narrowly on IT system recovery only","BCP addresses how the entire business continues operating during/after a disruption, of which IT/DR recovery is one component","BCP and DR are unrelated concepts","BCP only covers financial audits"], c:1, e:"Business Continuity Planning is the broader organizational plan for maintaining critical business functions during a disruption, while Disaster Recovery is the more specific IT-focused subset dealing with restoring systems and data."},
+{m:"Data Center Operations", q:"What is a PDU (Power Distribution Unit) used for in a data center rack?", o:["Cooling the rack","Distributing electrical power to multiple devices within a rack","Routing network traffic","Managing DNS"], c:1, e:"A PDU distributes incoming electrical power to the multiple servers/devices mounted within a rack, often with monitoring/metering capability in modern 'intelligent' PDUs."},
+{m:"Data Center Operations", q:"Which of the following best distinguishes a warm site from a cold site in DR planning?", o:["A warm site has some pre-installed hardware/partial data sync ready to activate faster than a cold site, which has only basic infrastructure with no pre-installed systems","A warm site is always more expensive than a hot site","A cold site is fully synchronized in real time","There is no meaningful difference"], c:0, e:"A warm site has some infrastructure and possibly partially updated data already in place, allowing faster activation than a cold site, which typically has only power/space/connectivity with all equipment/data needing to be brought in during an actual disaster."},
+{m:"Data Center Operations", q:"Why is proper cable management (structured cabling) considered important in data center operations, beyond aesthetics?", o:["It has no practical operational benefit","It improves airflow, simplifies troubleshooting, and reduces the risk of accidental disconnections during maintenance","It increases power consumption intentionally","It replaces the need for a PDU"], c:1, e:"Well-organized structured cabling improves airflow (supporting cooling efficiency), makes it far easier to trace and troubleshoot connections, and reduces the risk of accidentally disturbing the wrong cable during maintenance."},,
+{m:"ERP & Database Infrastructure", q:"In a relational database, what is the purpose of a Primary Key?", o:["It allows duplicate values in a column","It uniquely identifies each row/record in a table","It encrypts the table","It defines the table's storage location on disk"], c:1, e:"A Primary Key is a column (or combination of columns) whose value uniquely identifies each row in a table, and it cannot contain NULL or duplicate values."},
+{m:"ERP & Database Infrastructure", q:"What is the role of a Foreign Key in a relational database?", o:["It links a column in one table to the Primary Key of another table, enforcing referential integrity","It is used only for encryption","It replaces the need for indexes","It automatically deletes related rows without any configuration"], c:0, e:"A Foreign Key establishes a link between tables by referencing another table's Primary Key, enforcing referential integrity so that related data stays consistent."},
+{m:"ERP & Database Infrastructure", q:"Which SQL command category includes CREATE, ALTER, and DROP?", o:["DML (Data Manipulation Language)","DDL (Data Definition Language)","DCL (Data Control Language)","TCL (Transaction Control Language)"], c:1, e:"DDL commands (CREATE, ALTER, DROP) define and modify database structure (tables, schemas), as opposed to DML commands (SELECT, INSERT, UPDATE, DELETE) which manipulate the data itself."},
+{m:"ERP & Database Infrastructure", q:"What does the 'A' in the ACID properties of database transactions stand for?", o:["Availability","Atomicity -- a transaction either completes fully or not at all","Authentication","Aggregation"], c:1, e:"Atomicity guarantees that a transaction is treated as a single indivisible unit -- either all of its operations succeed, or none of them are applied."},
+{m:"ERP & Database Infrastructure", q:"What is the main trade-off of adding more indexes to a database table?", o:["Indexes only improve performance with no downside","Indexes speed up read/SELECT queries but add overhead to write operations (INSERT/UPDATE/DELETE)","Indexes slow down reads but speed up writes","Indexes have no effect on performance at all"], c:1, e:"Indexes accelerate data retrieval (SELECT/WHERE clauses) by avoiding full table scans, but every INSERT/UPDATE/DELETE must also update the index structures, adding write overhead."},
+{m:"ERP & Database Infrastructure", q:"Which type of database backup captures only the data that changed since the very last backup of any type (full or incremental)?", o:["Full backup","Incremental backup","Differential backup","Snapshot"], c:1, e:"An incremental backup captures only changes since the most recent backup of any kind, resulting in the smallest/fastest backups but requiring the full chain of backups to restore fully."},
+{m:"ERP & Database Infrastructure", q:"What is the typical 3-tier architecture used by most enterprise ERP systems?", o:["Presentation, Application, Database","Client, Router, Switch","Frontend, Backend, Firewall","Web, Cache, CDN"], c:0, e:"A classic 3-tier ERP architecture separates the Presentation layer (user interface/client), Application layer (business logic/app server), and Database layer (data storage), improving scalability and maintainability."},
+{m:"ERP & Database Infrastructure", q:"What is Role-Based Access Control (RBAC) in the context of ERP user management?", o:["Granting each user unique, individually crafted permissions with no grouping","Assigning permissions based on a user's role/job function rather than individually per user","Allowing all users the same access level by default","A type of database encryption"], c:1, e:"RBAC assigns access permissions to defined roles (e.g., 'Finance Clerk', 'HR Manager') and then assigns users to those roles, simplifying access management and supporting segregation of duties."},
+{m:"ERP & Database Infrastructure", q:"Why is 'segregation of duties' an important concept in ERP security, especially from an audit perspective?", o:["It ensures no single individual has conflicting permissions (e.g., both creating and approving a payment) that could enable fraud or error","It slows down the system intentionally","It is only relevant to network security, not ERP","It refers to physical server placement"], c:0, e:"Segregation of duties ensures that critical, conflicting responsibilities (like initiating and approving a financial transaction) are split between different people/roles, reducing the risk of fraud or unchecked errors -- a core audit control."},
+{m:"ERP & Database Infrastructure", q:"What is database normalization primarily intended to achieve?", o:["Increasing data redundancy for speed","Reducing data redundancy and improving data integrity by organizing data into related tables","Encrypting all table data","Removing the need for primary keys"], c:1, e:"Normalization organizes data into related tables following defined rules (1NF, 2NF, 3NF, etc.) to minimize redundant data storage and reduce anomalies during updates/inserts/deletes."},
+{m:"ERP & Database Infrastructure", q:"What does 'denormalization' trade off in database design?", o:["It removes all indexes","It intentionally introduces some redundancy to improve read performance, at the cost of more complex updates and potential inconsistency","It has no relationship to performance","It only applies to NoSQL databases"], c:1, e:"Denormalization deliberately adds redundant data (often by combining tables) to speed up read-heavy queries, accepting the trade-off of more complex/careful update logic to keep duplicated data consistent."},
+{m:"ERP & Database Infrastructure", q:"Which SQL command category includes GRANT and REVOKE?", o:["DDL","DML","DCL (Data Control Language)","TCL"], c:2, e:"DCL commands like GRANT and REVOKE control user permissions and access rights within the database."},
+{m:"ERP & Database Infrastructure", q:"What is the purpose of database replication (e.g., master-slave/read replicas) in an ERP/database infrastructure?", o:["To permanently delete old data","To distribute read load across multiple copies and/or provide redundancy for availability","To encrypt data at rest","To increase the number of primary keys"], c:1, e:"Replication maintains synchronized copies of a database on multiple servers, commonly used to scale out read-heavy workloads (read replicas) and/or provide failover redundancy."},
+{m:"ERP & Database Infrastructure", q:"In ERP integration, what commonly enables different systems (e.g., ERP and a payroll system) to exchange data programmatically?", o:["APIs and middleware, often using formats like XML or JSON","Manual re-typing of data by staff only","Printing reports and rescanning them","Disabling both systems' databases"], c:0, e:"APIs and middleware, exchanging structured data (commonly XML/JSON), allow separate systems like an ERP and a payroll or LMS platform to integrate and share data without manual re-entry."},
+{m:"ERP & Database Infrastructure", q:"What is a 'transaction log' used for in database systems?", o:["Recording all changes made to the database, supporting point-in-time recovery and rollback","Listing all currently connected users only","Storing the database schema definition","A backup of the operating system"], c:0, e:"A transaction log records every change made to the database, enabling point-in-time recovery, rollback of incomplete transactions, and replication in many database systems."},,
+{m:"IT Service Management & Governance", q:"What is the primary goal of Incident Management in ITIL?", o:["To find and eliminate the root cause of a recurring issue","To restore normal service operation as quickly as possible after an unplanned interruption","To approve budget for new IT purchases","To physically install new hardware"], c:1, e:"Incident Management focuses on quickly restoring service after an unplanned disruption, even with a temporary workaround -- finding and fixing the underlying root cause is the job of Problem Management."},
+{m:"IT Service Management & Governance", q:"How does Problem Management differ from Incident Management?", o:["They are the same process under different names","Problem Management investigates and addresses the root cause of one or more incidents to prevent recurrence, while Incident Management restores service quickly","Problem Management only handles hardware issues","Incident Management is a subset of Change Management"], c:1, e:"This is a classic ITIL distinction: Incident Management is reactive and fast (restore service), while Problem Management is more investigative, aiming to find and eliminate underlying root causes so incidents do not recur."},
+{m:"IT Service Management & Governance", q:"What is the role of a Change Advisory Board (CAB) in ITIL Change Management?", o:["To physically execute all changes","To review, assess risk, and approve/reject proposed Normal changes before implementation","To manage the help desk phone lines","To approve emergency changes only, never normal ones"], c:1, e:"The CAB is a group of stakeholders that reviews and assesses proposed changes (typically Normal changes) for risk and impact before approving or rejecting them, helping control change-related risk."},
+{m:"IT Service Management & Governance", q:"Which type of ITIL change is pre-approved, low-risk, and follows a well-established, repeatable procedure (e.g., a routine password reset script)?", o:["Emergency change","Normal change","Standard change","Major change"], c:2, e:"Standard changes are low-risk, well-understood, and pre-authorized, following a documented, repeatable procedure, so they do not need case-by-case CAB approval each time."},
+{m:"IT Service Management & Governance", q:"What is a CMDB (Configuration Management Database) used for?", o:["Storing employee payroll records","Storing information about Configuration Items (CIs) and their relationships/dependencies within the IT environment","Managing DNS zone files","Tracking help desk ticket satisfaction scores only"], c:1, e:"A CMDB stores data about Configuration Items (hardware, software, services) and the relationships/dependencies between them, supporting impact analysis and change planning."},
+{m:"IT Service Management & Governance", q:"What is the key difference between Asset Management and Configuration Management in ITIL?", o:["They are identical processes","Asset Management tracks the financial/ownership lifecycle of IT assets; Configuration Management tracks technical relationships/dependencies between Configuration Items","Asset Management only applies to software licenses","Configuration Management only applies to network devices"], c:1, e:"Asset Management focuses on the financial and contractual lifecycle of assets (purchase, depreciation, disposal), while Configuration Management focuses on the technical attributes and relationships of Configuration Items stored in the CMDB."},
+{m:"IT Service Management & Governance", q:"What does an SLA (Service Level Agreement) define?", o:["Internal team-to-team performance targets only","The formally agreed service level commitments (e.g., uptime, response times) between IT and the business/customer","A vendor's internal org chart","A network diagram"], c:1, e:"An SLA is the formal agreement between the IT service provider and the customer/business defining measurable service targets like uptime percentage and incident response/resolution times."},
+{m:"IT Service Management & Governance", q:"What is an OLA (Operational Level Agreement) as distinct from an SLA?", o:["An OLA is between the IT provider and an external vendor","An OLA is an internal agreement between different IT teams supporting delivery of the external SLA","An OLA and SLA are the same document","An OLA only covers hardware warranties"], c:1, e:"An OLA is an internal agreement between different teams within IT (e.g., network team and helpdesk) that underpins their ability to collectively meet the external SLA committed to the business/customer."},
+{m:"IT Service Management & Governance", q:"Which risk management step comes immediately after identifying a risk?", o:["Ignore it until it materializes","Assess it (likelihood x impact)","Immediately eliminate all related systems","Skip straight to lessons learned"], c:1, e:"After identifying a risk, the next step is typically to assess it -- evaluating its likelihood of occurring and potential impact -- before deciding on a mitigation/treatment strategy."},
+{m:"IT Service Management & Governance", q:"Why is vendor/contract management considered part of good IT governance?", o:["It has no impact on service quality","Ongoing tracking of vendor SLAs, performance, and contract renewals ensures the organization gets committed value and avoids service gaps","It only concerns the legal department","It is unrelated to IT service delivery"], c:1, e:"Actively managing vendor contracts and SLAs ensures third-party services meet agreed commitments, renewal deadlines are not missed, and performance issues are caught and addressed proactively."},
+{m:"IT Service Management & Governance", q:"What type of IT change would typically bypass the normal CAB review process due to urgency, while still requiring some form of expedited approval?", o:["Standard change","Normal change","Emergency change","Retrospective change"], c:2, e:"Emergency changes address urgent issues (e.g., a critical security vulnerability or major outage) and use an expedited approval process, often involving a smaller emergency CAB, rather than waiting for the regular change cycle."},
+{m:"IT Service Management & Governance", q:"What is the primary purpose of maintaining thorough IT documentation such as SOPs and network diagrams?", o:["It is only required for audits and otherwise unnecessary","It supports consistency, faster troubleshooting, easier onboarding, and audit/compliance readiness","It replaces the need for monitoring tools","It has no operational value"], c:1, e:"Good documentation (SOPs, network diagrams, runbooks) ensures operations can continue consistently regardless of staff turnover, speeds up troubleshooting, and supports audit and compliance requirements -- directly relevant to prior office-correspondence/audit experience."},
+{m:"IT Service Management & Governance", q:"A server has been randomly rebooting for the third time this month, each time treated as a separate ticket and resolved by simply restarting the service. What ITIL process is missing?", o:["Incident Management -- has been used every time already","Problem Management -- to investigate the recurring root cause and prevent further occurrences","Change Management -- irrelevant here","Asset Management -- irrelevant here"], c:1, e:"Repeatedly firefighting the same symptom without investigating the underlying cause is a sign Problem Management is missing; it exists specifically to find and eliminate the root cause behind recurring incidents."},
+{m:"IT Service Management & Governance", q:"What does 'Configuration Item' (CI) refer to in ITIL terminology?", o:["Any component (hardware, software, document, service) that needs to be managed to deliver an IT service","Only physical servers","Only network cables","A synonym for 'incident'"], c:0, e:"A Configuration Item is any component -- hardware, software, documentation, or even a service -- that needs to be controlled and tracked (usually in a CMDB) to deliver and support an IT service."},
+{m:"IT Service Management & Governance", q:"Which of these best exemplifies proactive risk management rather than reactive incident handling?", o:["Waiting for a server to fail before ordering a replacement part","Regularly reviewing system logs and capacity trends to identify and mitigate potential failure points before they cause an outage","Only documenting incidents after they occur","Ignoring vendor contract renewal dates"], c:1, e:"Proactive risk management involves continuously monitoring for warning signs (capacity trends, error rates) and addressing them before they escalate into incidents, rather than only reacting after something has already failed."},
+{m:"IT Service Management & Governance", q:"What is the main purpose of the ITIL Service Value Chain's 'Improve' activity?", o:["To handle only emergency changes","To ensure continual improvement of services, practices, and products across the whole value chain","To manage vendor invoices exclusively","To design new network topologies only"], c:1, e:"The 'Improve' activity in the ITIL 4 Service Value Chain drives ongoing improvement of services and practices, reflecting a continual improvement mindset rather than a one-time project."},
+{m:"IT Service Management & Governance", q:"Why might an organization classify an IT asset's warranty expiration as important governance information?", o:["It has no bearing on operations or cost","Tracking warranty/support expiration helps plan budget for replacement/renewal and avoid unsupported hardware running in production","Warranties never expire on IT hardware","It is only relevant to personal devices"], c:1, e:"Knowing when hardware warranties/support contracts expire allows proactive budgeting and replacement planning, avoiding the risk (and audit finding) of running unsupported, unpatched hardware in production."},,
+{m:"IT Infrastructure Monitoring & Troubleshooting", q:"Which protocol is classically used to poll network devices (routers, switches) for health and performance statistics?", o:["SNMP","FTP","SMTP","Telnet"], c:0, e:"SNMP (Simple Network Management Protocol) is the standard protocol for monitoring systems to query and receive health/performance data from network devices."},
+{m:"IT Infrastructure Monitoring & Troubleshooting", q:"What is the main advantage of proactive monitoring with alert thresholds over purely reactive monitoring?", o:["It costs more with no benefit","It flags potential problems (e.g., disk nearing capacity) before they cause an outage, rather than only after users report an issue","It eliminates the need for logs","It only works for wireless networks"], c:1, e:"Proactive monitoring with defined thresholds catches warning signs (like rising disk usage or CPU load) early, allowing intervention before the issue escalates into a full outage that users notice."},
+{m:"IT Infrastructure Monitoring & Troubleshooting", q:"What is the '5 Whys' technique used for in root cause analysis?", o:["Writing exactly 5 incident tickets","Repeatedly asking 'why' to drill down from a surface symptom to the true underlying root cause","Estimating project costs","Assigning blame to 5 different teams"], c:1, e:"The 5 Whys technique involves repeatedly asking 'why' a problem occurred, each answer prompting the next 'why', to progressively move from the visible symptom toward the actual root cause."},
+{m:"IT Infrastructure Monitoring & Troubleshooting", q:"In a standard structured troubleshooting methodology, what should typically happen right after identifying the problem?", o:["Immediately reinstall the entire operating system","Establish a theory of probable cause","Document the resolution before diagnosing","Close the ticket"], c:1, e:"After identifying the problem, the next step in structured troubleshooting is forming a theory of probable cause, which is then tested before implementing and verifying a fix."},
+{m:"IT Infrastructure Monitoring & Troubleshooting", q:"Why is it best practice to change only one variable at a time while troubleshooting a complex issue?", o:["It slows down resolution unnecessarily with no benefit","It lets you clearly attribute whether that specific change fixed (or worsened) the problem, avoiding ambiguous results","It is required by all vendor support contracts","It has no real value"], c:1, e:"Changing multiple things simultaneously makes it impossible to know which change actually resolved (or caused) the issue; isolating one variable at a time keeps the diagnosis clear and repeatable."},
+{m:"IT Infrastructure Monitoring & Troubleshooting", q:"What does 'five nines' (99.999%) availability represent in terms of approximate annual downtime?", o:["About 36 days per year","About 5 minutes per year","About 8 hours per year","About 3 days per year"], c:1, e:"99.999% ('five nines') availability corresponds to roughly 5 minutes of downtime per year, a very high availability target often tied to critical SLA commitments."},
+{m:"IT Infrastructure Monitoring & Troubleshooting", q:"What is the purpose of correlating logs from multiple systems (e.g., firewall + server + application) during an investigation?", o:["It has no additional benefit over checking one log source","A single log source often only shows part of the picture; correlating multiple sources reveals the true sequence of events and root cause","It slows down investigations unnecessarily","It is only useful for billing purposes"], c:1, e:"An issue often leaves partial traces across different systems; correlating logs from multiple sources builds a more complete picture of the event sequence, which is essential for accurate root cause analysis."},
+{m:"IT Infrastructure Monitoring & Troubleshooting", q:"What is capacity management primarily concerned with?", o:["Managing employee schedules","Forecasting future resource needs (CPU, storage, bandwidth) based on utilization trends to avoid future performance shortfalls","Approving vendor invoices","Designing office floor plans"], c:1, e:"Capacity management analyzes current utilization trends to forecast when additional resources (compute, storage, network) will be needed, preventing performance degradation from unplanned capacity shortfalls."},,
+{m:"General IT Concepts", q:"Which of the following best describes the difference between RAM and storage (HDD/SSD)?", o:["RAM is non-volatile; storage is volatile","RAM is volatile (data lost on power-off) and used for active working memory; storage is non-volatile and retains data long-term","There is no functional difference","Storage is always faster than RAM"], c:1, e:"RAM is volatile, fast working memory that loses its contents when power is removed, while storage devices (HDD/SSD) are non-volatile and retain data even without power."},
+{m:"General IT Concepts", q:"What is the main advantage of an SSD over a traditional HDD?", o:["SSDs have moving mechanical parts for durability","SSDs have no moving parts, offering faster read/write speeds and better reliability/shock resistance","SSDs are always cheaper per GB than HDDs","SSDs cannot fail"], c:1, e:"SSDs use flash memory with no moving mechanical parts, resulting in significantly faster access speeds and better resistance to physical shock compared to spinning HDDs."},
+{m:"General IT Concepts", q:"Which RAID level provides redundancy through mirroring, tolerating the failure of one disk, at the cost of halving usable capacity?", o:["RAID 0","RAID 1","RAID 5","RAID 6"], c:1, e:"RAID 1 mirrors data identically across two disks; if one fails, the other retains a full copy, but usable capacity is only half of the total raw disk space."},
+{m:"General IT Concepts", q:"Which RAID level uses striping with distributed parity and can tolerate the failure of exactly one disk?", o:["RAID 0","RAID 1","RAID 5","RAID 10"], c:2, e:"RAID 5 stripes data with distributed parity across all disks (minimum 3), allowing the array to survive and rebuild after a single disk failure, while using storage more efficiently than mirroring."},
+{m:"General IT Concepts", q:"What is the key difference between NAS and SAN storage?", o:["NAS provides file-level access over the network (e.g., NFS/SMB); SAN provides block-level access typically over Fibre Channel/iSCSI","NAS and SAN are the same technology","SAN is always slower than NAS","NAS cannot be used for backups"], c:0, e:"NAS exposes storage as network file shares (file-level access via protocols like SMB/NFS), while SAN presents raw block-level storage over a dedicated high-speed network, typically used for performance-sensitive workloads like databases."},
+{m:"General IT Concepts", q:"What is 'phishing' in the context of security awareness?", o:["A hardware failure mode","A social engineering attack that tricks users into revealing sensitive information or credentials, often via deceptive email","A type of RAID configuration","A network cabling standard"], c:1, e:"Phishing is a social engineering technique where attackers impersonate a trustworthy source (often via email) to trick users into revealing credentials or sensitive data, or into installing malware."},
+{m:"General IT Concepts", q:"Which core OS function is responsible for allocating CPU time among competing running programs?", o:["File system management","Process/scheduler management","Device driver management","Print spooling"], c:1, e:"The process management component of an OS (including its scheduler) allocates CPU time among multiple running processes, deciding which process runs when."},
+{m:"General IT Concepts", q:"Which of the following is an example of 'something you have' in a multi-factor authentication scheme?", o:["A password","A fingerprint","An authenticator app / hardware token generating one-time codes","A security question answer"], c:2, e:"MFA factors are categorized as something you know (password), something you have (a token/device generating codes), or something you are (biometric); an authenticator app/token falls into the 'something you have' category."},
+{m:"General IT Concepts", q:"In the context of digital transformation in higher education, what best describes the shift being referenced?", o:["Replacing all staff with automated systems overnight","Moving manual/paper-based administrative processes (admissions, records, correspondence) toward integrated digital systems and cloud-based platforms","Eliminating the need for any IT infrastructure","Restricting internet access on campus"], c:1, e:"Digital transformation in higher education typically means transitioning manual, paper-heavy administrative processes into integrated digital systems (ERP, LMS, cloud services), improving efficiency and data accessibility."},
+{m:"General IT Concepts", q:"Which of these is an emerging enterprise IT trend commonly relevant to modern campus/institutional infrastructure?", o:["Returning to mainframe-only computing","Increased adoption of cloud-first infrastructure, IoT devices, and AI-driven automation in administrative workflows","Elimination of all network security controls","Discontinuing the use of virtualization"], c:1, e:"Modern institutional IT strategy commonly trends toward cloud-first architectures, IoT integration (smart campus), and automation/AI in administrative and support workflows."},
+{m:"General IT Concepts", q:"What is the main purpose of a device driver in an operating system?", o:["To act as a translator/interface allowing the OS to communicate with specific hardware components","To manage user accounts","To compile source code","To provide network encryption"], c:0, e:"A device driver is software that allows the operating system to communicate with and control a specific piece of hardware, translating generic OS calls into hardware-specific instructions."},
+{m:"General IT Concepts", q:"Which of the following best describes a Man-in-the-Middle (MITM) attack?", o:["An attacker floods a server with traffic to take it offline","An attacker secretly intercepts and potentially alters communication between two parties who believe they are communicating directly","An attacker physically steals a hard drive","An attacker guesses a password by brute force only"], c:1, e:"A MITM attack involves an attacker covertly positioning themselves between two communicating parties, intercepting (and potentially modifying) the traffic without either party's knowledge."},
+];
+
+document.getElementById('bank-count-tag').textContent = QBANK.length + ' questions loaded';
+
+/* module list + chips */
+const modules = [...new Set(QBANK.map(x=>x.m))];
+const chipRow = document.getElementById('module-chips');
+let selectedModules = new Set(modules);
+modules.forEach(m=>{
+  const chip = document.createElement('div');
+  chip.className='chip sel';
+  const count = QBANK.filter(q=>q.m===m).length;
+  chip.textContent = `${m} (${count})`;
+  chip.addEventListener('click', ()=>{
+    if(selectedModules.has(m)){selectedModules.delete(m); chip.classList.remove('sel');}
+    else {selectedModules.add(m); chip.classList.add('sel');}
+  });
+  chipRow.appendChild(chip);
+});
+document.getElementById('select-all').addEventListener('click', ()=>{
+  selectedModules = new Set(modules);
+  document.querySelectorAll('.chip').forEach(c=>c.classList.add('sel'));
+});
+
+/* qcount slider */
+const qcountSlider = document.getElementById('qcount');
+const qcountLabel = document.getElementById('qcount-label');
+qcountSlider.addEventListener('input', ()=>{ qcountLabel.textContent = qcountSlider.value; });
+
+/* ============ SEEN TRACKER (localStorage-free, in-memory per session + resettable) ============ */
+let seenIds = new Set();
+try{
+  const saved = window.localStorage ? localStorage.getItem('aoit_seen') : null;
+  if(saved) seenIds = new Set(JSON.parse(saved));
+}catch(e){ /* storage unavailable — fine, session-only tracking */ }
+function persistSeen(){
+  try{ if(window.localStorage) localStorage.setItem('aoit_seen', JSON.stringify([...seenIds])); }catch(e){}
+}
+document.getElementById('reset-progress').addEventListener('click', ()=>{
+  seenIds = new Set();
+  persistSeen();
+  alert('Seen-question tracker cleared. All questions are eligible again.');
+});
+
+/* give each question a stable id based on module+text */
+QBANK.forEach((q,i)=>{ q.id = i; });
+
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]] = [arr[j],arr[i]];
+  }
+  return arr;
+}
+
+/* ============ QUIZ STATE ============ */
+let session = [];
+let sessionIdx = 0;
+let sessionScore = 0;
+let answered = false;
+
+document.getElementById('start-quiz').addEventListener('click', ()=>{
+  const pool = QBANK.filter(q=>selectedModules.has(q.m));
+  if(pool.length===0){ alert('Select at least one module.'); return; }
+  let unseen = pool.filter(q=>!seenIds.has(q.id));
+  let usePool;
+  if(unseen.length===0){
+    // exhausted — reset for this pool only
+    pool.forEach(q=>seenIds.delete(q.id));
+    persistSeen();
+    usePool = shuffle([...pool]);
+  } else {
+    usePool = shuffle([...unseen]);
+    if(usePool.length < pool.length && usePool.length < parseInt(qcountSlider.value)){
+      // top up with previously-seen ones (shuffled) if not enough unseen remain
+      const seenInPool = shuffle(pool.filter(q=>seenIds.has(q.id)));
+      usePool = usePool.concat(seenInPool);
+    }
+  }
+  const n = Math.min(parseInt(qcountSlider.value), usePool.length);
+  session = usePool.slice(0,n);
+  sessionIdx = 0;
+  sessionScore = 0;
+  document.getElementById('quiz-setup-block').style.display='none';
+  document.getElementById('quiz-summary-block').style.display='none';
+  document.getElementById('quiz-play-block').style.display='block';
+  renderQuestion();
+});
+
+function renderQuestion(){
+  answered = false;
+  const q = session[sessionIdx];
+  document.getElementById('progress-fill').style.width = ((sessionIdx)/session.length*100)+'%';
+  document.getElementById('progress-label').textContent = `${sessionIdx+1} / ${session.length}  ·  score ${sessionScore}`;
+  const card = document.getElementById('qcard');
+  const letters = ['A','B','C','D'];
+  card.innerHTML = `
+    <div class="qmod">${q.m}</div>
+    <div class="qtext">${q.q}</div>
+    <div id="opts"></div>
+    <div class="explain" id="explain"><b>Explanation:</b> ${q.e}</div>
+  `;
+  const optsDiv = document.getElementById('opts');
+  q.o.forEach((opt,i)=>{
+    const div = document.createElement('div');
+    div.className='opt';
+    div.innerHTML = `<span class="k">${letters[i]}</span><span>${opt}</span>`;
+    div.addEventListener('click', ()=>{
+      if(answered) return;
+      answered = true;
+      seenIds.add(q.id);
+      persistSeen();
+      const allOpts = optsDiv.querySelectorAll('.opt');
+      allOpts.forEach((o,j)=>{
+        o.classList.add('disabled');
+        if(j===q.c) o.classList.add('correct');
+      });
+      if(i!==q.c){ div.classList.add('wrong'); }
+      else { sessionScore++; }
+      document.getElementById('explain').classList.add('show');
+      document.getElementById('next-q').disabled = false;
+      document.getElementById('progress-label').textContent = `${sessionIdx+1} / ${session.length}  ·  score ${sessionScore}`;
+    });
+    optsDiv.appendChild(div);
+  });
+  document.getElementById('next-q').disabled = true;
+}
+
+document.getElementById('next-q').addEventListener('click', ()=>{
+  sessionIdx++;
+  if(sessionIdx >= session.length){
+    document.getElementById('quiz-play-block').style.display='none';
+    document.getElementById('quiz-summary-block').style.display='block';
+    document.getElementById('progress-fill').style.width='100%';
+    document.getElementById('summary-score').innerHTML = `${sessionScore}<span>/${session.length}</span>`;
+    const pct = Math.round(sessionScore/session.length*100);
+    let msg = 'Solid — keep drilling weak modules.';
+    if(pct>=85) msg = 'Excellent. You are exam-ready on this set.';
+    else if(pct>=65) msg = 'Good baseline — revisit the modules you missed.';
+    else msg = 'This is exactly what round 1 is for — reread notes for the modules you missed, then retry.';
+    document.getElementById('summary-text').textContent = `${pct}% correct. ${msg}`;
+  } else {
+    renderQuestion();
+  }
+});
+
+document.getElementById('quit-quiz').addEventListener('click', ()=>{
+  document.getElementById('quiz-play-block').style.display='none';
+  document.getElementById('quiz-setup-block').style.display='block';
+});
+document.getElementById('retry-quiz').addEventListener('click', ()=>{
+  document.getElementById('quiz-summary-block').style.display='none';
+  document.getElementById('quiz-setup-block').style.display='block';
+});
+</script>
+</body>
+</html>
